@@ -505,3 +505,51 @@ verification. All four model checksums were preserved.
 
 The neural challenger is retained for comparative evaluation.
 Weighted XGBoost is the selected cancellation-serving model.
+
+## Part C — Customer intelligence execution
+
+Part C implements behavioural customer segmentation, basket
+anomaly detection and item-based collaborative filtering.
+
+Reproduction command:
+
+    PYTHONPATH=. python scripts/partC_customer_intelligence.py
+
+| Measure | Result |
+|---|---|
+| Selected customer segments | 3 |
+| PCA components retaining 95% variance | 3 |
+| Preferred anomaly detector | Z-score |
+| Recommendation matrix sparsity | 91.794167% |
+| Global-mean rating RMSE | 1.17510476 |
+| Item-based rating RMSE | 1.00545019 |
+| Relative recommendation RMSE improvement | 14.437399% |
+
+The report is reports/partC_customer_intelligence.md.
+
+Recommendation similarity and user means are fitted on training
+ratings for held-out evaluation. The final recommendation lists
+are generated from a separate full-data refit.
+
+Part C does not modify the Part A partitions or Part B models.
+
+Regression tests:
+
+    PYTHONPATH=. python -m unittest discover -s tests -p 'test_*.py' -v
+
+Result: 24 tests passed.
+
+## Part C acceptance results
+
+The independent Part C acceptance audit passed 200 automated checks
+without failure. All 24 regression tests passed.
+
+The three customer segments account for all 1800 customer records.
+The recommendation system reduces held-out RMSE from 1.17510476
+to 1.00545019 and reproduces all three reference recommendation lists.
+
+The anomaly detector achieved F1=1.0 on the injected synthetic
+benchmark. This result must not be extrapolated to real-world
+anomaly detection.
+
+Part A data and Part B model artifacts remain unchanged.

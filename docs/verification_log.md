@@ -328,3 +328,159 @@ retained separately. The full corrected audit was not rerun.
 The neural training replay and final fresh-clone reproduction
 remain outstanding. Statistical interpretation and source-code
 review are required before final submission.
+
+## GH-15: Part C execution verification
+
+Executed: 2026-12-15T21:26:52.926581+05:30
+
+Commands:
+
+    PYTHONPATH=. python scripts/partC_customer_intelligence.py
+    PYTHONPATH=. python -m unittest discover -s tests -p 'test_*.py' -v
+
+Actual execution output:
+
+    Part C: customer intelligence
+
+    Segmentation
+     k        wcss     dunn
+     2 3587.042519 0.174048
+     3  900.642647 0.334182
+     4  811.790502 0.010842
+     5  741.751326 0.013770
+     6  702.148664 0.028165
+     7  667.213076 0.028165
+    Selected K: 3
+    WCSS elbow K: 3
+    Maximum Dunn K: 3
+     segment  customers  monthly_orders  avg_order_value_inr  promo_share  late_night_share                                business_name                                                                recommended_action
+           0        338        5.075976           647.267929     0.150118          0.401598            Premium late-night customers (S0) Schedule premium restaurant availability and targeted late-night delivery offers.
+           1        842        3.063040           280.618480     0.100843          0.054454    Occasional value-conscious customers (S1)               Test low-minimum-order bundles and measured reactivation campaigns.
+           2        620        9.007887           421.313806     0.450790          0.097419 Frequent promotion-responsive customers (S2)       Test frequency-based loyalty incentives with a controlled promotion budget.
+
+    PCA
+     component  explained_variance_ratio  cumulative_variance_ratio
+             1                  0.534105                   0.534105
+             2                  0.404573                   0.938679
+             3                  0.033699                   0.972378
+             4                  0.027622                   1.000000
+     segment       PC1       PC2
+           0  1.433960  2.230463
+           1 -1.510578  0.039807
+           2  1.269723 -1.270023
+    Components for 95% variance: 3
+
+    Anomaly detection
+    Eligible anomaly truth: 120
+    Excluded truth IDs: []
+                     method  flagged  true_positives  false_positives  false_negatives  precision   recall       f1
+                    Z-score      120             120                0                0   1.000000 1.000000 1.000000
+                        IQR      156             120               36                0   0.769231 1.000000 0.869565
+    Isolation Forest (0.01)      120             119                1                1   0.991667 0.991667 0.991667
+     contamination  flagged  true_positives  false_positives  false_negatives  precision   recall       f1
+             0.005       60              60                0               60   1.000000 0.500000 0.666667
+             0.010      120             119                1                1   0.991667 0.991667 0.991667
+             0.020      240             120              120                0   0.500000 1.000000 0.666667
+    Preferred anomaly detector: Z-score
+    Part A basket-value skewness: 10.57780076
+
+    Recommendation evaluation
+    Full matrix sparsity: 91.794167%
+    Training ratings: 15755
+    Held-out ratings: 3939
+    Global-mean RMSE: 1.17510476
+    Item-based RMSE: 1.00545019
+    Relative RMSE improvement: 14.437399%
+    User 1 recommendations: [(71, '2.469076'), (58, '2.343936'), (56, '2.288605'), (46, '2.282392'), (6, '2.278685')]
+    User 2 recommendations: [(42, '4.781524'), (68, '4.723649'), (10, '4.698831'), (8, '4.680101'), (59, '4.644614')]
+    User 3 recommendations: [(1, '4.000000'), (11, '4.000000'), (12, '4.000000'), (13, '4.000000'), (14, '4.000000')]
+    Previously rated restaurants excluded: passed
+    Recommendation ordering and tie-breaks: passed
+    Original input checksums preserved
+    Report: reports/partC_customer_intelligence.md
+    Part C acceptance assertions passed
+    test_cleaning_sequence_and_input_immutability (test_cleaning.CleaningTests.test_cleaning_sequence_and_input_immutability) ... ok
+    test_explicit_date_formats (test_cleaning.CleaningTests.test_explicit_date_formats) ... ok
+    test_imputation_does_not_learn_from_test_data (test_cleaning.CleaningTests.test_imputation_does_not_learn_from_test_data) ... ok
+    test_invalid_date_format_rejected (test_cleaning.CleaningTests.test_invalid_date_format_rejected) ... ok
+    test_outlier_fences_use_training_data_only (test_cleaning.CleaningTests.test_outlier_fences_use_training_data_only) ... ok
+    test_anomaly_confusion_metrics (test_customer_intelligence.CustomerIntelligenceTests.test_anomaly_confusion_metrics) ... ok
+    test_cluster_selection_agreement (test_customer_intelligence.CustomerIntelligenceTests.test_cluster_selection_agreement) ... ok
+    test_dunn_index_matches_definition (test_customer_intelligence.CustomerIntelligenceTests.test_dunn_index_matches_definition) ... ok
+    test_neighbour_limit_and_similarity_ties (test_customer_intelligence.CustomerIntelligenceTests.test_neighbour_limit_and_similarity_ties) ... ok
+    test_positive_similarity_and_weighted_prediction (test_customer_intelligence.CustomerIntelligenceTests.test_positive_similarity_and_weighted_prediction) ... ok
+    test_recommendation_excludes_known_items_and_orders_ties (test_customer_intelligence.CustomerIntelligenceTests.test_recommendation_excludes_known_items_and_orders_ties) ... ok
+    test_user_mean_and_cold_start_fallback (test_customer_intelligence.CustomerIntelligenceTests.test_user_mean_and_cold_start_fallback) ... ok
+    test_business_cost (test_predictive_models.PredictiveModelTests.test_business_cost) ... ok
+    test_experiment_register (test_predictive_models.PredictiveModelTests.test_experiment_register) ... ok
+    test_feature_leakage_exclusion (test_predictive_models.PredictiveModelTests.test_feature_leakage_exclusion) ... ok
+    test_model_sizes (test_predictive_models.PredictiveModelTests.test_model_sizes) ... ok
+    test_neural_parameter_count (test_predictive_models.PredictiveModelTests.test_neural_parameter_count) ... ok
+    test_outcome_changes_do_not_change_features (test_predictive_models.PredictiveModelTests.test_outcome_changes_do_not_change_features) ... ok
+    test_saved_cancellation_pipeline (test_predictive_models.PredictiveModelTests.test_saved_cancellation_pipeline) ... ok
+    test_saved_eta_pipeline (test_predictive_models.PredictiveModelTests.test_saved_eta_pipeline) ... ok
+    test_saved_neural_checkpoint (test_predictive_models.PredictiveModelTests.test_saved_neural_checkpoint) ... ok
+    test_smote_pipeline_order (test_predictive_models.PredictiveModelTests.test_smote_pipeline_order) ... ok
+    test_threshold_search (test_predictive_models.PredictiveModelTests.test_threshold_search) ... ok
+    test_unknown_restaurant_frequency (test_predictive_models.PredictiveModelTests.test_unknown_restaurant_frequency) ... ok
+
+    ----------------------------------------------------------------------
+    Ran 24 tests in 1.004s
+
+    OK
+
+All 24 tests passed. Existing data, model artifacts, experiment records and dependency pins remained unchanged.
+
+## GH-15: Independent acceptance audit
+
+Recorded: 2026-12-15T21:34:49.554971+05:30
+
+The independent Part C acceptance audit returned 200 passed checks,
+zero failed checks and two interpretation review items.
+
+| Verification | Observed result |
+|---|---|
+| Customer population | 1800 |
+| Candidate cluster counts | K=2 through K=7 |
+| Selected cluster count | 3 |
+| Selected WCSS | 900.642647 |
+| Selected Dunn index | 0.334182 |
+| Segment membership | 338, 842, 620 |
+| PCA variance retained by three components | 97.237793% |
+| Cleaned anomaly evaluation population | 11960 |
+| Eligible injected anomaly identifiers | 120 |
+| Preferred anomaly detector | Z-score |
+| Preferred detector F1 | 1.000000 |
+| Observed rating records | 19694 |
+| Training rating records | 15755 |
+| Held-out rating records | 3939 |
+| Full matrix sparsity | 91.79416667% |
+| Global-mean RMSE | 1.17510476 |
+| Item-based RMSE | 1.00545019 |
+| Recommendation RMSE reduction | 14.437399% |
+| Instructor reference recommendation lists | 3 of 3 matched |
+| Independent held-out prediction verification | Passed |
+| Automated regression tests | 24 passed |
+| Prior data and model integrity | Preserved |
+
+### Interpretation review
+
+The Z-score detector correctly identifies all 120 injected anomalies
+without false positives in the synthetic evaluation population.
+The measured basket-value skewness of 10.57780076 indicates
+susceptibility to mean and standard-deviation distortion.
+Susceptibility to masking does not imply observed false negatives;
+none occurred in this benchmark.
+
+Both WCSS and the exact Dunn index support three customer clusters.
+The segment names follow measured differences in purchase frequency,
+basket value, promotion use and late-night ordering. The proposed
+campaigns require controlled evaluation before operational use.
+
+The first two principal components retain 93.867879% of variance.
+Three components retain 97.237793%. PCA is a descriptive linear
+projection and does not guarantee preservation of all business-
+relevant distinctions.
+
+No numerical remediation was indicated by the audit. Final academic
+review and fresh-clone reproduction remain outstanding.

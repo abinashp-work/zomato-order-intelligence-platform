@@ -58,3 +58,34 @@ assessment test set.
 
 The serving choice is provisional for this synthetic assessment.
 Real-world promotion requires independent operational validation.
+
+## Part C engineering decisions
+
+| ID | Decision | Rationale |
+|---|---|---|
+| ADR-031 | Select customer clusters using WCSS and the exact Dunn index | Balance compactness and separation without relying on the generator's hidden segment labels |
+| ADR-032 | Use PCA for descriptive dimensionality reduction | Quantify retained variance without replacing the clustering feature space |
+| ADR-033 | Combine cleaned partitions only for unsupervised anomaly analysis | Follow the Part C specification without changing supervised model inputs |
+| ADR-034 | Evaluate anomaly detection against eligible injected order IDs | Avoid counting orders outside the cleaned evaluation population |
+| ADR-035 | Compare anomaly detectors by F1, then precision and recall | Balance detection coverage with unnecessary investigations |
+| ADR-036 | Separate recommender evaluation from full-data recommendation fitting | Prevent held-out rating leakage and exclude all previously rated restaurants |
+| ADR-037 | Use positive cosine neighbours with deterministic tie-breaking | Reproduce the specified recommendation formula |
+
+The anomaly deployment choice is retrospective and requires
+prospective validation before operational use.
+
+## Part C analytical selection decisions
+
+| ID | Decision | Rationale |
+|---|---|---|
+| ADR-038 | Retain three customer segments | Both the WCSS elbow and maximum Dunn index select K=3 |
+| ADR-039 | Retain three PCA components when 95 percent variance is required | Three components preserve 97.237793 percent |
+| ADR-040 | Prefer the Z-score detector for a controlled anomaly-review pilot | All 120 eligible injected anomalies were detected without false positives |
+| ADR-041 | Retain item-based collaborative filtering as the recommendation baseline | Held-out RMSE is 14.437399 percent below the global-mean predictor |
+
+Detector selection is retrospective. A separate prospective
+evaluation is required before production deployment.
+
+Recommendation scores are comparative model outputs, not guarantees
+of customer satisfaction. Segment actions require independent
+business-impact measurement.
