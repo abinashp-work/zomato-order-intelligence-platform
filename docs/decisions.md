@@ -15,3 +15,15 @@ The eight-day commit requirement cannot be satisfied within the remaining
 submission window and requires instructor clarification.
 
 Further decisions will be recorded after measured experiments.
+
+## Part A decisions
+
+| ID | Decision | Rationale |
+|---|---|---|
+| ADR-009 | Parse both timestamp formats explicitly | Prevent silent day-month reversal |
+| ADR-010 | Stratify the order split on cancellation | Preserve representation of the rare positive class |
+| ADR-011 | Preserve extreme valid baskets | Retain anomaly-detection evidence for Part C |
+| ADR-012 | Maintain separate raw and imputed partitions | Support fold-local imputation in Part B |
+| ADR-013 | Apply training-derived IQR fences to both partitions | Avoid held-out information leakage |
+| ADR-014 | Independently verify pandas aggregations using NumPy | Establish numerical equivalence |
+| ADR-015 | Exclude identifiers and outcome-derived columns from exploratory feature correlations | Avoid misleading feature associations |

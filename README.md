@@ -417,3 +417,27 @@ All eight generated files passed independent checksum reproduction.
 Part A produces data/train.csv, data/test.csv,
 data/train_imputed.csv and data/test_imputed.csv.
 Raw datasets remain unchanged during downstream analysis.
+
+## Part A — Data foundation execution
+
+The raw orders are cleaned using the prescribed four-step sequence
+and partitioned using an 80/20 stratified split with seed 42.
+
+| Artifact | Records |
+|---|---:|
+| data/train.csv | 9,568 |
+| data/test.csv | 2,392 |
+| data/train_imputed.csv | 9,568 |
+| data/test_imputed.csv | 2,392 |
+
+Reproduction commands, executed from the repository root:
+
+    PYTHONPATH=. python -m unittest discover -s tests -p test_cleaning.py -v
+    PYTHONPATH=. python scripts/partA_clean_and_audit.py
+
+The implementation preserves raw source files. Outlier fences and
+imputation values are fitted on training data only. The original
+partitions retain missing values for the Part B pipelines.
+
+See reports/partA_data_audit.md for the cleaning log, statistical
+analysis, relational checks and independent NumPy verification.

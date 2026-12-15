@@ -116,3 +116,66 @@ INC-005 through INC-009 were resolved through source restoration,
 filename correction, runtime exclusions and experiment schema reconciliation.
 
 Part A cleaning and statistical acceptance checks remain pending.
+
+## GH-11: Part A verification
+
+Executed: 2026-12-15T21:04:09.119686+05:30
+
+Commands:
+
+    PYTHONPATH=. python -m unittest discover -s tests -p test_cleaning.py -v
+    PYTHONPATH=. python scripts/partA_clean_and_audit.py
+
+Actual execution output:
+
+    test_cleaning_sequence_and_input_immutability (test_cleaning.CleaningTests.test_cleaning_sequence_and_input_immutability) ... ok
+    test_explicit_date_formats (test_cleaning.CleaningTests.test_explicit_date_formats) ... ok
+    test_imputation_does_not_learn_from_test_data (test_cleaning.CleaningTests.test_imputation_does_not_learn_from_test_data) ... ok
+    test_invalid_date_format_rejected (test_cleaning.CleaningTests.test_invalid_date_format_rejected) ... ok
+    test_outlier_fences_use_training_data_only (test_cleaning.CleaningTests.test_outlier_fences_use_training_data_only) ... ok
+
+    ----------------------------------------------------------------------
+    Ran 5 tests in 0.089s
+
+    OK
+    Part A: cleaning and statistical audit
+    Raw orders: rows=12400, missing_cells=1245
+    1. Exact duplicate removal: rows=12000, missing_cells=1200
+    2. String standardisation: rows=12000, missing_cells=1440
+    3. Type correction: rows=12000, missing_cells=1440
+    4. Impossible value removal: rows=11960, missing_cells=1437
+    Training partition: rows=9568, missing_cells=1148
+    Test partition: rows=2392, missing_cells=289
+    Training after outlier flag: rows=9568, missing_cells=1148
+    Test after outlier flag: rows=2392, missing_cells=289
+    Training after imputation: rows=9568, missing_cells=0
+    Test after imputation: rows=2392, missing_cells=0
+    Cleaned orders: 11960
+    Training orders: 9568
+    Test orders: 2392
+    Outlier fences: -589.000000, 2059.000000
+    Training outliers: 124
+    Test outliers: 30
+    Training-derived imputation: {'distance_km': 3.56, 'prep_time_min': 18.2, 'rider_load': 2.0, 'weather': 'clear'}
+    Restaurant merge unmatched rows: 0
+    Customer merge unmatched rows: 0
+    NumPy late-delivery maximum difference: 0
+    NumPy city-weather maximum difference: 1.06581410364e-13
+    Skewness delivery_time_min: original=0.71726037, log1p=-0.073006474
+    Skewness order_value_inr: original=10.577801, log1p=0.67405172
+    Correlation distance_km: 0.78200538
+    Correlation prep_time_min: 0.37028242
+    Correlation rider_load: 0.1914503
+    Shapiro-Wilk clear: W=0.96582349, p=2.1746674e-09
+    Shapiro-Wilk rain: W=0.98234381, p=9.2317376e-06
+    Mann-Whitney U: statistic=5216525, p=3.269917e-65
+    Kruskal-Wallis: statistic=2.9935916, p=0.55889841
+    Chi-square independence: statistic=182.22491, p=2.9172325e-39
+    Mean ETA 95% CI: [53.624911, 54.208304]
+    Raw source integrity: passed
+    Report: reports/partA_data_audit.md
+    Part A acceptance assertions passed
+
+The cleaning tests and Part A execution assertions passed.
+Raw source integrity was verified before and after execution.
+The four partition files were checked after CSV serialisation.
