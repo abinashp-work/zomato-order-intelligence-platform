@@ -256,3 +256,7 @@ Thumbs.db
 *.xlsx
 *.docx
 *.pptx
+
+# Generated runtime artifacts
+/logs/
+/chroma_store/

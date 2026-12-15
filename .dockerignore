@@ -42,3 +42,7 @@ chroma_db
 # Operating system files
 **/.DS_Store
 **/Thumbs.db
+
+# Generated runtime artifacts
+logs
+chroma_store
