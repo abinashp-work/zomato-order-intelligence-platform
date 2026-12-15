@@ -221,3 +221,38 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Project-specific exclusions
+# Local development environments
+.venv/
+# Python-generated files
+*.py[cod]
+# Credentials and local configuration
+.env.*
+*.pem
+*.key
+secrets/
+credentials.json
+# Temporary files and runtime output
+.cache/
+tmp/
+temp/
+# Notebook files
+*.ipynb
+.ipynb_checkpoints/
+# Model downloads and local retrieval indexes
+hf_cache/
+chroma_db/
+# Operating system files
+.DS_Store
+Thumbs.db
+# Files outside the assessment submission scope
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.xlsx
+*.docx
+*.pptx

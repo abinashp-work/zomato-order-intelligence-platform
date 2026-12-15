@@ -1,0 +1,44 @@
+# Version control
+.git
+.gitignore
+
+# Local Python environments
+.venv
+venv
+**/.venv
+**/venv
+
+# Python caches
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.pytest_cache
+.ruff_cache
+
+# Credentials
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+secrets
+**/secrets
+credentials.json
+**/credentials.json
+
+# Temporary files
+.cache
+tmp
+temp
+**/*.log
+**/*.ipynb
+**/.ipynb_checkpoints
+
+# Local model downloads and retrieval indexes
+hf_cache
+chroma_db
+
+# Operating system files
+**/.DS_Store
+**/Thumbs.db
