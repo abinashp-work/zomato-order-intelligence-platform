@@ -441,3 +441,67 @@ partitions retain missing values for the Part B pipelines.
 
 See reports/partA_data_audit.md for the cleaning log, statistical
 analysis, relational checks and independent NumPy verification.
+
+## Part B — Predictive modelling
+
+Part B uses the immutable Part A training and test partitions.
+
+### Dependency installation
+
+    python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+The requirements file records the resolved CPU-only modelling environment.
+
+### Execution
+
+    PYTHONPATH=. python scripts/partB_eta.py
+    PYTHONPATH=. python scripts/partB_cancel.py
+    PYTHONPATH=. python scripts/partB_neural.py
+    PYTHONPATH=. python -m unittest discover -s tests -p 'test_*.py' -v
+
+### Verified outputs
+
+| Metric | Result |
+|---|---|
+| Selected ETA model | ElasticNet |
+| ETA test RMSE | 4.920069 minutes |
+| ETA test MAE | 3.536703 minutes |
+| ETA test R-squared | 0.888721 |
+| ETA experiment records | 80 |
+| Selected cancellation model | Weighted XGBoost |
+| Cancellation operating threshold | 0.57 |
+
+Reports: reports/partB_eta_model.md,
+reports/partB_cancel_risk.md and
+reports/partB_neural_challenger.md.
+
+The saved classifiers and regression pipeline use training-derived
+feature transformations. Cancellation thresholds are selected using
+training out-of-fold or validation probabilities only.
+
+The neural challenger reuses the Stage 2 fitted preprocessing as
+prescribed by the assessment. Its validation limitation is documented
+in the corresponding report.
+
+## Verified predictive model summary
+
+| Predictive component | Selected implementation |
+|---|---|
+| ETA | ElasticNet |
+| ETA held-out RMSE | 4.920069 minutes |
+| ETA held-out MAE | 3.536703 minutes |
+| ETA RMSE reduction | 66.6428% |
+| Cancellation classifier | Weighted XGBoost |
+| Cancellation held-out PR-AUC | 0.340059 |
+| Cancellation operating threshold | 0.57 |
+| Cancellation cost per 1000 orders | INR 5179.77 |
+| Neural challenger held-out PR-AUC | 0.267695 |
+| Neural challenger cost per 1000 orders | INR 5938.55 |
+| ETA experiment records | 80 |
+| Automated regression tests | 17 passed |
+
+The two original audit defects were resolved through targeted
+verification. All four model checksums were preserved.
+
+The neural challenger is retained for comparative evaluation.
+Weighted XGBoost is the selected cancellation-serving model.

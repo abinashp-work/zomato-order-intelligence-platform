@@ -179,3 +179,152 @@ Actual execution output:
 The cleaning tests and Part A execution assertions passed.
 Raw source integrity was verified before and after execution.
 The four partition files were checked after CSV serialisation.
+
+## GH-12–14: Part B execution verification
+
+Executed: 2026-12-15T21:16:02.626246+05:30
+
+Actual execution and test output:
+
+    Linear design rank: 33/33
+    KNN: 15 configurations evaluated
+    Ridge: 8 configurations evaluated
+    Lasso: 8 configurations evaluated
+    ElasticNet: 24 configurations evaluated
+    XGBoost: 20 configurations evaluated
+    XGBoost best iteration: 119
+    ETA model: ElasticNet
+    ETA baseline RMSE: 14.749624
+    ETA final RMSE: 4.920069
+    ETA final MAE: 3.536703
+    ETA final R2: 0.888721
+    RMSE reduction: 66.64%
+    Experiment runs: 80
+    ETA artifact size: 3,486 bytes
+    Stage B1 execution passed
+    Logistic regression: CV AP=0.262162, SD=0.037993
+    Weighted logistic regression: CV AP=0.249871, SD=0.033205
+    SMOTE logistic regression: CV AP=0.249714, SD=0.030155
+    Weighted random forest: CV AP=0.253412, SD=0.033971
+    Weighted XGBoost: CV AP=0.267517, SD=0.029369
+    Manual precision, recall and F1 assertions passed
+    Root Gini verified: 0.1222916096
+    SHAP additivity Highest risk: error=1.90734863e-06
+    SHAP additivity Median risk: error=2.38418579e-07
+    SHAP additivity Lowest risk: error=9.53674316e-07
+    Cancellation model: Weighted XGBoost
+    Cancellation CV PR-AUC: 0.267517
+    Cancellation test PR-AUC: 0.340059
+    Leaky logistic test ROC-AUC: 0.997977
+    Selected threshold: 0.57
+    Test precision: 0.216814
+    Test recall: 0.624204
+    Test cost per 1000: INR 5179.77
+    Default cost per 1000: INR 5618.73
+    Cancellation artifact size: 55,150 bytes
+    Stage B2 execution passed
+    /workspaces/zomato-order-intelligence-platform/scripts/partB_neural.py:75: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+      labels = torch.as_tensor(y, dtype=torch.float32)
+    MLP input features: 38
+    Parameter formula: 4801
+    Parameter enumeration: 4801
+    Epoch 01: loss=1.306938, val_ap=0.225866, lr=0.001
+    Epoch 02: loss=1.148600, val_ap=0.264930, lr=0.001
+    Epoch 03: loss=1.087645, val_ap=0.284440, lr=0.001
+    Epoch 04: loss=1.056116, val_ap=0.291969, lr=0.001
+    Epoch 05: loss=1.023930, val_ap=0.292067, lr=0.001
+    Epoch 06: loss=0.997998, val_ap=0.301283, lr=0.001
+    Epoch 07: loss=0.976273, val_ap=0.300303, lr=0.001
+    Epoch 08: loss=0.956307, val_ap=0.297762, lr=0.001
+    Epoch 09: loss=0.940444, val_ap=0.298764, lr=0.001
+    Epoch 10: loss=0.923854, val_ap=0.298106, lr=0.001
+    Epoch 11: loss=0.912162, val_ap=0.296249, lr=0.0005
+    Epoch 12: loss=0.895894, val_ap=0.291519, lr=0.0005
+    Epoch 13: loss=0.885366, val_ap=0.298884, lr=0.0005
+    Epoch 14: loss=0.877406, val_ap=0.294165, lr=0.0005
+    Best MLP epoch: 6
+    Best MLP validation PR-AUC: 0.301283
+    MLP threshold: 0.73
+    MLP test PR-AUC: 0.267695
+    MLP test precision: 0.254167
+    MLP test recall: 0.388535
+    MLP cost per 1000: INR 5938.55
+    Classical cost per 1000: INR 5179.77
+    Checkpoint reload equivalence passed
+    Stage B3 execution passed
+    test_cleaning_sequence_and_input_immutability (test_cleaning.CleaningTests.test_cleaning_sequence_and_input_immutability) ... ok
+    test_explicit_date_formats (test_cleaning.CleaningTests.test_explicit_date_formats) ... ok
+    test_imputation_does_not_learn_from_test_data (test_cleaning.CleaningTests.test_imputation_does_not_learn_from_test_data) ... ok
+    test_invalid_date_format_rejected (test_cleaning.CleaningTests.test_invalid_date_format_rejected) ... ok
+    test_outlier_fences_use_training_data_only (test_cleaning.CleaningTests.test_outlier_fences_use_training_data_only) ... ok
+    test_business_cost (test_predictive_models.PredictiveModelTests.test_business_cost) ... ok
+    test_experiment_register (test_predictive_models.PredictiveModelTests.test_experiment_register) ... ok
+    test_feature_leakage_exclusion (test_predictive_models.PredictiveModelTests.test_feature_leakage_exclusion) ... /workspaces/zomato-order-intelligence-platform/src/features.py:67: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+      ).set_index("restaurant_id", verify_integrity=True)
+    ok
+    test_model_sizes (test_predictive_models.PredictiveModelTests.test_model_sizes) ... ok
+    test_neural_parameter_count (test_predictive_models.PredictiveModelTests.test_neural_parameter_count) ... ok
+    test_outcome_changes_do_not_change_features (test_predictive_models.PredictiveModelTests.test_outcome_changes_do_not_change_features) ... /workspaces/zomato-order-intelligence-platform/src/features.py:67: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+      ).set_index("restaurant_id", verify_integrity=True)
+    /workspaces/zomato-order-intelligence-platform/src/features.py:67: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+      ).set_index("restaurant_id", verify_integrity=True)
+    ok
+    test_saved_cancellation_pipeline (test_predictive_models.PredictiveModelTests.test_saved_cancellation_pipeline) ... /workspaces/zomato-order-intelligence-platform/src/features.py:67: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+      ).set_index("restaurant_id", verify_integrity=True)
+    ok
+    test_saved_eta_pipeline (test_predictive_models.PredictiveModelTests.test_saved_eta_pipeline) ... /workspaces/zomato-order-intelligence-platform/src/features.py:67: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+      ).set_index("restaurant_id", verify_integrity=True)
+    ok
+    test_saved_neural_checkpoint (test_predictive_models.PredictiveModelTests.test_saved_neural_checkpoint) ... /workspaces/zomato-order-intelligence-platform/src/features.py:67: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+      ).set_index("restaurant_id", verify_integrity=True)
+    ok
+    test_smote_pipeline_order (test_predictive_models.PredictiveModelTests.test_smote_pipeline_order) ... ok
+    test_threshold_search (test_predictive_models.PredictiveModelTests.test_threshold_search) ... ok
+    test_unknown_restaurant_frequency (test_predictive_models.PredictiveModelTests.test_unknown_restaurant_frequency) ... /workspaces/zomato-order-intelligence-platform/src/features.py:67: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+      ).set_index("restaurant_id", verify_integrity=True)
+    ok
+
+    ----------------------------------------------------------------------
+    Ran 17 tests in 0.983s
+
+    OK
+
+Part A source and partition files remained unchanged.
+
+## Part B remediation and supplementary verification
+
+Recorded: 2026-12-15T21:20:44.395720+05:30
+
+The initial Part B acceptance audit returned 225 passed checks,
+two failed checks and two review items.
+
+Both failed checks originated in the audit implementation rather
+than the trained estimators. Targeted remediation subsequently passed.
+
+| Incident | Resolution | Evidence |
+|---|---|---|
+| INC-010 | Exclude FINAL from CV completeness checks | 24 ElasticNet configurations verified |
+| INC-011 | Correct numeric parsing of the reported Gini value | Root Gini 0.1222916096 |
+| INC-012 | Replace deprecated pandas index-integrity argument | Explicit uniqueness validation; prediction equivalence passed |
+| INC-013 | Create an independently owned neural label tensor | Source corrected; training replay pending |
+
+### Supplementary verification
+
+| Check | Observed result |
+|---|---|
+| ETA prediction equivalence | Passed |
+| Cancellation prediction equivalence | Passed |
+| Highest-risk SHAP additivity error | 1.907348633e-06 |
+| Median-risk SHAP additivity error | 2.384185791e-07 |
+| Lowest-risk SHAP additivity error | 9.536743164e-07 |
+| Original model artifacts | Four checksums preserved |
+| Automated regression tests | 17 passed |
+| Dependency compatibility | Passed |
+| Part A data integrity | Preserved |
+
+The original audit and supplementary remediation evidence are
+retained separately. The full corrected audit was not rerun.
+
+The neural training replay and final fresh-clone reproduction
+remain outstanding. Statistical interpretation and source-code
+review are required before final submission.
