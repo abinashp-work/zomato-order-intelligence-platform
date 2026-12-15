@@ -340,7 +340,7 @@ tests and application execution from a fresh repository clone.
 | Development infrastructure | Complete |
 | Directory structure | Complete |
 | Python virtual environment | Complete |
-| Dataset generation | Pending |
+| Dataset generation | Completed |
 | Data preparation and statistical audit | Pending |
 | Predictive modelling | Pending |
 | Customer intelligence | Pending |
@@ -353,3 +353,67 @@ tests and application execution from a fresh repository clone.
 Model development and evaluation have not commenced.
 Results will be documented following verified execution
 of the relevant assessment scripts.
+
+## Verified dataset contract
+
+All source data is synthetic and generated using the supplied,
+unchanged Python generator with seed 2026.
+
+### Reproduction
+
+    python data/generate_data.py
+
+Run from the repository root. The generator writes eight raw datasets.
+
+### Dataset inventory
+
+| File | Records |
+|---|---:|
+| restaurants.csv | 240 |
+| customers.csv | 1800 |
+| orders.csv | 12400 |
+| anomaly_truth.csv | 120 |
+| interactions.csv | 19694 |
+| tickets.csv | 600 |
+| help_center.json | 18 |
+| golden_set.json | 16 |
+
+### Orders data dictionary
+
+| Column | Meaning |
+|---|---|
+| order_id | Order identifier |
+| customer_id | Customer foreign key |
+| restaurant_id | Restaurant foreign key |
+| order_ts | Order timestamp; two explicit date formats |
+| city | Delivery city with deliberate spelling and case inconsistencies |
+| items | Basket size; includes impossible zero values |
+| order_value_inr | Basket value in INR; includes currency-formatted text |
+| distance_km | Delivery distance; includes missing and negative values |
+| prep_time_min | Restaurant preparation time in minutes |
+| rider_load | Orders already assigned to the rider |
+| weather | Clear, rain, heavy_rain or encoded missing value NA |
+| payment_mode | UPI, card, cash on delivery or wallet |
+| promo_used | Binary promotional usage indicator |
+| delivery_time_min | Delivery duration; ETA regression target |
+| cancelled | Binary cancellation classification target |
+| refund_issued | Post-outcome indicator; deliberate leakage feature |
+
+### Supporting dataset schemas
+
+| File | Columns and purpose |
+|---|---|
+| restaurants.csv | restaurant_id, cuisine, rating, avg_prep_min, price_tier; restaurant attributes |
+| customers.csv | customer_id, city, monthly_orders, avg_order_value_inr, promo_share, late_night_share; segmentation |
+| anomaly_truth.csv | order_id; injected anomaly ground truth, used only for evaluation |
+| interactions.csv | user_id, restaurant_id, rating; independent recommendation panel |
+| tickets.csv | ticket_id, text, category; support-ticket classification |
+| help_center.json | doc_id, text; synthetic policy corpus |
+| golden_set.json | question, expected_doc_id; retrieval evaluation |
+
+The raw orders contain 12,000 distinct orders and 400 exact duplicates.
+All eight generated files passed independent checksum reproduction.
+
+Part A produces data/train.csv, data/test.csv,
+data/train_imputed.csv and data/test_imputed.csv.
+Raw datasets remain unchanged during downstream analysis.
