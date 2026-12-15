@@ -1,2 +1,355 @@
-# zomato-order-intelligence-platform
-End-to-end order intelligence platform integrating data engineering, predictive machine learning, neural networks, customer intelligence, retrieval-augmented generation, MLOps and responsible AI.
+# Zomato Order Intelligence Platform
+
+An academic machine learning engineering project focused on
+delivery-time estimation, cancellation-risk prediction, customer
+behaviour analysis and policy-grounded customer support.
+
+- **Author:** Abinash Panda
+- **Project reference:** CAPSTONE-01
+- **Development period:** December 2026
+- **Status:** Under development
+
+## 1. Background
+
+Food delivery platforms generate transactional and operational
+data that can be used to improve delivery planning, identify
+potential cancellations, understand customer behaviour and
+support customer service operations.
+
+This project examines these problems through a reproducible
+machine learning workflow, beginning with raw data validation
+and ending with model serving, operational monitoring and
+responsible AI evaluation.
+
+The implementation uses instructor-provided synthetic data.
+It is an independent academic exercise and is not affiliated
+with Zomato.
+
+## 2. Scope
+
+The project is organised into five assessment components.
+
+| Part | Description | Marks |
+|:-----|:------------|------:|
+| A | Data preparation and statistical audit | 10 |
+| B1 | Delivery-time regression | 18 |
+| B2 | Cancellation-risk classification | 16 |
+| B3 | Neural-network challenger | 8 |
+| C | Segmentation, anomaly detection and recommendation | 12 |
+| D | Customer support assistant and retrieval | 20 |
+| E | Model serving, MLOps and responsible AI | 16 |
+| | Total | 100 |
+
+### Data foundation
+
+Validate the generated datasets, resolve inconsistencies,
+document cleaning decisions and establish reproducible
+training and test partitions.
+
+### Predictive modelling
+
+Develop and evaluate regression models for delivery-time
+estimation and classification models for cancellation risk.
+Compare conventional machine learning approaches with a
+neural-network challenger.
+
+### Customer intelligence
+
+Investigate customer segments, identify abnormal observations
+and implement an item-based restaurant recommendation method.
+
+### Customer support
+
+Evaluate ticket classification and information retrieval.
+Develop a support assistant that produces answers grounded
+in the supplied policy documents, with appropriate refusal
+and output-validation mechanisms.
+
+### Model serving
+
+Expose the required functionality through FastAPI. Establish
+automated checks, model release criteria, latency monitoring,
+drift assessment and fairness evaluation.
+
+## 3. System design
+
+The proposed architecture separates data preparation,
+model development and application serving.
+
+    Synthetic datasets
+           |
+    Validation and cleaning
+           |
+    Training and test partitions
+           |
+    Feature engineering
+           |
+    Predictive models -------- Customer intelligence
+           |                           |
+           +-------------+-------------+
+                         |
+                    Serving layer
+                         |
+                  Operational checks
+
+    Support tickets + Policy documents
+                         |
+              Classification and retrieval
+                         |
+                Grounded response generation
+                         |
+                   Guardrail checks
+                         |
+                    Serving layer
+
+The design is subject to revision as the implementation
+and evaluation results become available.
+
+## 4. Technical approach
+
+| Area | Planned methods and libraries |
+|:-----|:-----------------------------|
+| Data processing | Python, NumPy, pandas |
+| Statistical analysis | SciPy, NumPy |
+| Regression | Linear, Ridge, Lasso, ElasticNet, kNN, Random Forest, XGBoost |
+| Classification | scikit-learn, imbalanced-learn |
+| Model interpretation | SHAP |
+| Neural networks | PyTorch, CPU execution |
+| Segmentation | K-Means, PCA |
+| Anomaly detection | Z-score, IQR, Isolation Forest |
+| Recommendation | Mean-centred cosine similarity |
+| Information retrieval | Dense embeddings, BM25, reciprocal rank fusion |
+| Retrieval storage | ChromaDB |
+| Response generation | Small language model or permitted deterministic fallback |
+| Application serving | FastAPI, Uvicorn |
+| Packaging | Docker |
+| Version control | Git and GitHub |
+
+The final dependency versions will be recorded in
+requirements.txt after installation and verification.
+
+## 5. Repository organisation
+
+    .
+    |-- data/
+    |   `-- splits/
+    |-- src/
+    |-- scripts/
+    |-- models/
+    |-- reports/
+    |-- experiments/
+    |-- prompts/
+    |-- app/
+    |-- guardrails/
+    |-- mlops/
+    |-- tests/
+    |-- docs/
+    |   `-- model_cards/
+    |-- README.md
+    |-- .gitignore
+    `-- .dockerignore
+
+| Directory | Responsibility |
+|:----------|:---------------|
+| data | Original generator, datasets and data partitions |
+| src | Reusable cleaning and feature engineering modules |
+| scripts | Executable analysis and training programs |
+| models | Saved model artifacts |
+| reports | Technical findings and assessment reports |
+| experiments | Experiment configurations and results |
+| prompts | Prompt definitions and evaluation inputs |
+| app | API implementation and request handling |
+| guardrails | Input validation and response safety checks |
+| mlops | Release checks, monitoring and drift evaluation |
+| tests | Automated functional and integration checks |
+| docs | Verification records and model documentation |
+
+Directories are initially retained using placeholder files.
+Implementation files will be introduced as each component
+is developed.
+
+## 6. Development environment
+
+Development is performed in GitHub Codespaces using the
+browser-based Visual Studio Code editor.
+
+The following configuration was recorded during the
+infrastructure audit on 15 December 2026.
+
+| Parameter | Configuration |
+|:----------|:--------------|
+| Operating system | Ubuntu 24.04.5 LTS |
+| Kernel | 6.8.0-1070-azure |
+| Architecture | x86_64 |
+| CPU | 2 cores |
+| Total memory | 7.8 GiB |
+| Available memory at inspection | 5.9 GiB |
+| Filesystem capacity | 32 GiB |
+| Available storage at inspection | 19 GiB |
+| Selected Python interpreter | 3.12.3 |
+| Git | 2.56.0 |
+| GitHub CLI | 2.103.3 |
+| Docker CLI | 29.9.2-2 |
+| Primary branch | main |
+
+Python 3.12 has been selected to satisfy the assessment
+requirements and maintain compatibility with the intended
+scientific computing libraries.
+
+Docker runtime verification remains pending.
+
+Memory and storage figures represent the initial inspection
+and may change during development.
+
+## 7. Data inventory
+
+The following datasets are specified in the project brief.
+
+| Dataset | Description | Expected records |
+|:--------|:------------|-----------------:|
+| orders.csv | Raw order transactions | 12,400 |
+| customers.csv | Customer behaviour records | 1,800 |
+| restaurants | Restaurant reference data | To verify |
+| tickets.csv | Customer support tickets | 600 |
+| interactions | Customer-restaurant rating data | To verify |
+| anomaly_truth | Injected anomaly identifiers | 120 |
+| help_center | Customer support policies | 18 |
+| golden_set | Retrieval evaluation questions | 16 |
+
+Record counts are taken from the project brief and have not
+yet been independently verified against generated files.
+
+A column-level data dictionary will be maintained after
+the original generator has been executed.
+
+The dictionary will cover variable definitions, data types,
+units, missing-value conventions, valid ranges, target
+variables and potential leakage features.
+
+## 8. Reproducibility
+
+The original dataset generator will be retained without
+modification, including its random seed of 2026.
+
+Project scripts will use random seed 42. Where stochastic
+libraries are involved, their respective random-state
+parameters will also be configured.
+
+The implementation will maintain the following:
+
+- Pinned Python dependencies.
+- Version-controlled source code and configuration.
+- Reproducible data preparation and evaluation scripts.
+- Saved training and test partitions.
+- Recorded experiment parameters and measured results.
+- Required model artifacts and technical reports.
+
+Final reproduction commands will be documented after the
+corresponding scripts have been implemented and tested.
+
+### Initial environment setup
+
+Install the Python virtual environment package on Ubuntu
+if it is not already available.
+
+    sudo apt-get update
+    sudo apt-get install -y python3.12-venv
+    python3.12 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    python -m pip check
+    python scripts/verify_environment.py
+
+These commands reproduce the initial development environment.
+Assessment execution commands will be documented separately.
+
+## 9. Experimental methodology
+
+Data cleaning and model development will follow a
+train-validation-test separation.
+
+Statistical transformations, imputers, feature selection
+and outlier thresholds will be fitted using training data.
+
+Validation data will be used for model selection,
+hyperparameter optimisation, early stopping where permitted
+and classification-threshold selection.
+
+The test set will be reserved for final evaluation.
+
+Features containing target information or information
+unavailable at prediction time will be excluded from
+production model inputs.
+
+The same feature engineering implementation will be
+used during training and inference.
+
+## 10. Experiment records
+
+Experiment results will be maintained in:
+
+    experiments/experiment_log.csv
+
+Each recorded experiment will include its identifier,
+configuration, random seed, evaluation metric, measured
+result, execution time and associated code version.
+
+Technical reports will explain the reasoning behind model
+selection and document observed limitations.
+
+Reported performance will be derived from actual program
+execution rather than estimated or manually constructed
+results.
+
+## 11. Operational and responsible AI considerations
+
+The implementation will examine:
+
+- Model performance across relevant customer and city groups.
+- Reliability under distribution changes.
+- Inference latency and operational monitoring.
+- Data privacy and sensitive information handling.
+- Prompt injection and unsupported response generation.
+- Model limitations and human oversight requirements.
+
+Repository credentials, private keys and authentication
+tokens must not be committed.
+
+The application is intended for academic evaluation rather
+than operational deployment.
+
+## 12. Verification
+
+Verification records will be maintained in:
+
+    docs/verification_log.md
+
+Model documentation will be maintained in:
+
+    docs/model_cards/
+
+The final verification process will include dependency
+installation, data reproduction, model loading, automated
+tests and application execution from a fresh repository clone.
+
+## 13. Implementation status
+
+| Component | Status |
+|:----------|:-------|
+| Repository setup | Complete |
+| Development infrastructure | Complete |
+| Directory structure | Complete |
+| Python virtual environment | Complete |
+| Dataset generation | Pending |
+| Data preparation and statistical audit | Pending |
+| Predictive modelling | Pending |
+| Customer intelligence | Pending |
+| Customer support assistant | Pending |
+| Serving and MLOps | Pending |
+| Final reproduction | Pending |
+
+## 14. Results
+
+Model development and evaluation have not commenced.
+Results will be documented following verified execution
+of the relevant assessment scripts.
