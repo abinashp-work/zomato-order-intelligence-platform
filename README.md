@@ -553,3 +553,72 @@ benchmark. This result must not be extrapolated to real-world
 anomaly detection.
 
 Part A data and Part B model artifacts remain unchanged.
+
+## Pre-Part-D data contract
+
+All datasets are synthetic. The original generator retains seed 2026; analytical scripts use seed 42.
+
+| Column | Type | Meaning | Validation / usage |
+| --- | --- | --- | --- |
+| order_id | Integer | Unique order identifier after cleaning | Identifier; not a predictive feature |
+| customer_id | Integer | Foreign key to customers.csv | 1 to 1800 in the generated data |
+| restaurant_id | Integer | Foreign key to restaurants.csv | 1 to 240 |
+| order_ts | Text / datetime | Order timestamp in two explicit source formats | 2026-01-01 through 2026-04-30 |
+| city | Categorical | Order city | Five canonical cities after normalisation |
+| items | Integer | Number of ordered items | At least 1 after cleaning; anomalies retained |
+| order_value_inr | Float | Basket value in Indian rupees | Parse INR strings; retain extreme baskets |
+| distance_km | Float | Restaurant-to-customer distance | Positive when observed; may be missing |
+| prep_time_min | Float | Preparation time in minutes | Positive when observed; may be missing |
+| rider_load | Integer | Orders already assigned to the rider | Non-negative when observed; may be missing |
+| weather | Categorical | Weather conditions | clear, rain, heavy_rain; NA becomes missing |
+| payment_mode | Categorical | Payment method | upi, card, cod, wallet |
+| promo_used | Binary | Whether a promotion was applied | 0 or 1 |
+| delivery_time_min | Float | Observed delivery duration | Positive; ETA regression target |
+| cancelled | Binary | Observed cancellation outcome | 0 or 1; classification target |
+| refund_issued | Binary | Post-outcome refund indicator | 0 or 1; excluded as target leakage |
+
+| File | Fields | Data contract |
+| --- | --- | --- |
+| restaurants.csv | restaurant_id, cuisine, rating, avg_prep_min, price_tier | 240 restaurants; price tier 1-3 |
+| customers.csv | customer_id, city, monthly_orders, avg_order_value_inr, promo_share, late_night_share | 1800 customers; behavioural shares between zero and one |
+| interactions.csv | user_id, restaurant_id, rating | Separate 3000-by-80 rating panel; ratings 1-5; user_id is not customer_id |
+| tickets.csv | ticket_id, text, category | 600 synthetic support tickets in six prescribed categories |
+| help_center.json | doc_id, text | 18 synthetic support policies |
+| golden_set.json | question, expected_doc_id | 16 retrieval evaluation questions |
+| anomaly_truth.csv | order_id | 120 injected anomaly identifiers; evaluation only |
+| train.csv, test.csv | Cleaned order fields and is_value_outlier | 80/20 split stratified on cancelled; retain missing values |
+| train_imputed.csv, test_imputed.csv | Same partition fields after imputation | Numeric medians and weather mode from training only |
+
+The source timestamp formats are `%Y-%m-%d %H:%M` and `%d/%m/%Y %H:%M`. Customer identifiers and recommendation-panel user identifiers are separate populations.
+
+## Pre-Part-D reproduction register
+
+Execute from the repository root in a Python 3.11 or 3.12
+virtual environment. The verified environment uses Python 3.12.
+
+    python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+    python -m pip check
+
+The full reproduction sequence for Parts A-C is:
+
+    python data/generate_data.py
+    PYTHONPATH=. python scripts/partA_clean_and_audit.py
+    PYTHONPATH=. python scripts/partB_eta.py
+    PYTHONPATH=. python scripts/partB_cancel.py
+    PYTHONPATH=. python scripts/partB_neural.py
+    PYTHONPATH=. python scripts/partC_customer_intelligence.py
+
+Run the full sequence in a separate checkout because the scripts
+regenerate their corresponding data, reports and model artifacts.
+
+The pre-Part-D review preserves existing trained models and
+executes independent checks:
+
+    PYTHONPATH=. python scripts/review_parts_abc.py
+    PYTHONPATH=. python -m unittest discover -s tests -p 'test_*.py' -v
+
+The review report is recorded in `docs/pre_partD_review.md`.
+Part D and Part E reproduction commands will be added after implementation.
+
+The instructor's formal report names and evaluation criteria
+take precedence over illustrative filenames and example metrics.

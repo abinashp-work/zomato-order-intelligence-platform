@@ -260,3 +260,12 @@ Thumbs.db
 # Generated runtime artifacts
 /logs/
 /chroma_store/
+
+# Runtime and non-submission files
+logs/
+chroma_store/
+*.webp
+*.gif
+*.bmp
+*.mp4
+*.mov

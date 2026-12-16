@@ -89,3 +89,20 @@ evaluation is required before production deployment.
 Recommendation scores are comparative model outputs, not guarantees
 of customer satisfaction. Segment actions require independent
 business-impact measurement.
+
+## Pre-Part-D consolidation decisions
+
+| ID | Decision | Reason |
+|---|---|---|
+| ADR-042 | Retain cancellation-stratified data partitions | The formal assessment explicitly specifies the cancelled target and seed 42 |
+| ADR-043 | Preserve verified predictive model selections | Instructor metrics are illustrative, not alternative selection criteria |
+| ADR-044 | Use silhouette as supplementary clustering evidence | The formal selection remains based on WCSS and exact Dunn index |
+| ADR-045 | Separate anomaly masking diagnostics from detector fitting | Ground-truth anomaly labels must not determine the unsupervised detector |
+| ADR-046 | Preserve the original formal report filenames | Exact assessment paths take precedence over session examples |
+| ADR-047 | Confirm submission visibility before publication | Formal instructions and doubt-session notes differ |
+| ADR-048 | Preserve actual Git timestamps | Commit chronology must reflect genuine development activity |
+| ADR-049 | Replay data and customer intelligence in an isolated checkout | Avoid overwriting independently verified primary artifacts |
+
+The retrospective anomaly diagnostic is not a production detector.
+The supplementary review does not select new predictive models,
+change thresholds or refit Part B using the held-out test set.

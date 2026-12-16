@@ -484,3 +484,20 @@ relevant distinctions.
 
 No numerical remediation was indicated by the audit. Final academic
 review and fresh-clone reproduction remain outstanding.
+
+## GH-15R: Pre-Part-D engineering review
+
+Recorded: 2026-12-16T20:38:54+05:30
+
+- Passed checks: 225
+- Failed checks: 0
+- Review items: 5
+- Evidence: `docs/pre_partD_review.md`
+- Original checkpoint: `f032866aee431621b5889078d432374877662674`
+
+The review preserves the original datasets, five analytical reports,
+experiment register, dependency pins and four saved predictive artifacts.
+
+Parts A and C have been replayed in an isolated checkout.
+Saved predictive-model outputs have been independently recomputed.
+The full Part B training replay remains outstanding.
