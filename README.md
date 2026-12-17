@@ -651,3 +651,36 @@ of its original dependency set, not a post-Part-D environment test.
 ## Part D — answerability decision
 
 The support assistant retains its original guards and uses a frozen development-only relevance decision. See `reports/partD_answerability.md` and `reports/partD_support_assistant.md`. Reproduce the development fit with `PYTHONPATH=. python scripts/partD_answerability.py`.
+
+## Part E — Running the service
+
+Install the pinned dependencies:
+
+    python -m pip install -r requirements.txt
+    python -m pip check
+
+Run the service:
+
+    PYTHONPATH=. python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+
+Execute the API checks:
+
+    PYTHONPATH=. python tests/api_checks.py
+
+Reproduce release gates, latency, drift and city fairness:
+
+    PYTHONPATH=. python scripts/partE_serving_and_responsible_ai.py
+
+The acceptance runner uses the FastAPI in-process ASGI test client.
+The six endpoints and actual saved models are exercised without
+requiring a separate listening server.
+
+Uvicorn application startup was observed in the Codespace, but the
+process received SIGTERM before network readiness verification.
+The Dockerfile is present; Docker image execution was not verified.
+
+Configured support-model files must be available in the local
+model cache or retrieved during setup.
+
+See the Part E report and model cards for measured results and
+deployment boundaries.

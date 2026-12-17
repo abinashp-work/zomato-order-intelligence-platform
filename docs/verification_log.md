@@ -524,3 +524,19 @@ Human review: pending.
 ## Part D release acceptance
 
 Analytical checkpoint: 225 checks passed, zero failures, five review observations. Saved A-C artifacts preserved. Current support result: 14/16 correct, 0 wrong, 8/8 unsupported refusals; eight current author-entered grades. Dependency lock verified. Full Part B training replay, commit-date requirement, repository visibility and final security inspection remain final-release checks.
+
+## Part E automated acceptance
+
+The cumulative regression suite, API contracts, data gates, model
+gates and prediction gates passed.
+
+Three deliberately invalid cases were correctly rejected.
+
+Distribution drift, city-level fairness and request latency
+were measured using the existing saved artifacts.
+
+All six endpoints were exercised through the in-process ASGI
+test client. The network-server readiness limitation and untested
+Docker image are retained as final verification observations.
+
+Parts A-D remain preserved at their published checkpoint.
