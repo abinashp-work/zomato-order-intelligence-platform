@@ -501,3 +501,26 @@ experiment register, dependency pins and four saved predictive artifacts.
 Parts A and C have been replayed in an isolated checkout.
 Saved predictive-model outputs have been independently recomputed.
 The full Part B training replay remains outstanding.
+
+## GH-16: Part D execution
+
+Recorded: 2026-12-16T21:08:12+05:30
+
+- language: local; Qwen/Qwen2.5-0.5B-Instruct; 7ae557604adf67be50417f59c2c2f167def9a775
+- embedding: local; sentence-transformers/all-MiniLM-L6-v2; 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+- reranker: local; cross-encoder/ms-marco-MiniLM-L6-v2; 233902d25c440f23af6f7d6e94d2946bac0bee0a
+
+Part D evaluation executed and wrote the assessment report.
+The regression suite and dependency check completed successfully.
+
+Existing Part A-C datasets, model files, experiment register,
+source modules and reports remain unchanged.
+
+Independent Part D acceptance audit and final reproduction
+remain outstanding.
+
+Human review: pending.
+
+## Part D release acceptance
+
+Analytical checkpoint: 225 checks passed, zero failures, five review observations. Saved A-C artifacts preserved. Current support result: 14/16 correct, 0 wrong, 8/8 unsupported refusals; eight current author-entered grades. Dependency lock verified. Full Part B training replay, commit-date requirement, repository visibility and final security inspection remain final-release checks.

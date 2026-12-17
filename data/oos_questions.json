@@ -1,0 +1,34 @@
+[
+  {
+    "domain": "near",
+    "question": "Do you deliver to London?"
+  },
+  {
+    "domain": "near",
+    "question": "Can I book a table at a restaurant through the app?"
+  },
+  {
+    "domain": "near",
+    "question": "Does the food delivery app sell annual birthday cake subscriptions?"
+  },
+  {
+    "domain": "near",
+    "question": "Can I change the delivery address after the food arrives?"
+  },
+  {
+    "domain": "far",
+    "question": "What is the capital of France?"
+  },
+  {
+    "domain": "far",
+    "question": "How do stars form in a nebula?"
+  },
+  {
+    "domain": "far",
+    "question": "What is the derivative of sine?"
+  },
+  {
+    "domain": "far",
+    "question": "Who composed the Brandenburg Concertos?"
+  }
+]

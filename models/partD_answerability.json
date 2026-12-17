@@ -1,0 +1,111 @@
+{
+  "feature_names": [
+    "original_cosine",
+    "expanded_cosine",
+    "cross_encoder_logit",
+    "ranking_margin",
+    "word_phrase_cosine",
+    "character_cosine"
+  ],
+  "coefficients": [
+    0.2761672671653531,
+    0.32579649857391374,
+    0.3655485329661443,
+    0.28344069425301216,
+    0.3369042157740248,
+    0.3473085530049758
+  ],
+  "intercept": [
+    0.17985298137575884
+  ],
+  "scaler_mean": [
+    0.42054888010025027,
+    0.4581211030483246,
+    -2.23526677886645,
+    6.115761476755142,
+    0.2242082727966364,
+    0.31868220493010324
+  ],
+  "scaler_scale": [
+    0.18173661290040713,
+    0.19549889295737677,
+    6.367740149409291,
+    5.440765530051144,
+    0.1303360203749456,
+    0.168062380738114
+  ],
+  "threshold": 0.618034274265056,
+  "schema_version": 1,
+  "modes": {
+    "original_cosine": "top",
+    "expanded_cosine": "top",
+    "cross_encoder_logit": "expanded",
+    "ranking_margin": "expanded",
+    "word_phrase_cosine": "indexed:default:expanded",
+    "character_cosine": "indexed:char_wb:expanded"
+  },
+  "glossary": [
+    [
+      "\\b(?:missing|not received|never received|wrong dish|wrong item|incomplete order)\\b",
+      "missing items incorrect items"
+    ],
+    [
+      "\\b(?:cooking|cooked|started cooking|meal preparation)\\b",
+      "food preparation"
+    ],
+    [
+      "\\b(?:cancelled|canceled|cancellation|withdraw)\\b",
+      "order cancellation"
+    ],
+    [
+      "\\b(?:money back|money comes back|reimbursement|compensation|compensated)\\b",
+      "refund reimbursement"
+    ],
+    [
+      "\\b(?:delivery partner|courier|delivery person)\\b",
+      "rider"
+    ],
+    [
+      "\\b(?:not picking up|unreachable|not answering|cannot contact|not responding)\\b",
+      "cannot be reached"
+    ],
+    [
+      "\\b(?:erased|erasure|erase|delete|deletion|permanent account closure)\\b",
+      "deletion data account"
+    ],
+    [
+      "\\b(?:spoiled|stale|rotten|undercooked|bad quality|quality complaint)\\b",
+      "food quality complaint"
+    ],
+    [
+      "\\b(?:allergic|allergies|allergy|intolerance)\\b",
+      "food allergy"
+    ],
+    [
+      "\\b(?:kitchen|chef)\\b",
+      "restaurant"
+    ],
+    [
+      "\\b(?:mobile number|telephone number|phone number)\\b",
+      "registered phone number"
+    ],
+    [
+      "\\b(?:coupon|coupons|voucher|vouchers)\\b",
+      "promo code"
+    ],
+    [
+      "\\b(?:cash payment|pay cash|cash payments)\\b",
+      "cash on delivery"
+    ],
+    [
+      "\\b(?:payout|payouts|settlement|settled|merchants)\\b",
+      "restaurant partners paid out"
+    ],
+    [
+      "\\b(?:overdue|late delivery|delayed delivery|later than promised)\\b",
+      "delivery delay promised arrival"
+    ]
+  ],
+  "corpus_sha256": "8836baaa8cbd9b65fd1c600e49b0b9fb5bc498aee2e727540110a9d4b82f7ea7",
+  "trial_sha256": "b03cdf9e43e3f187ac97c02d6da319a6af6f4a9c60eeef449728fa7fdd8463f3"
+}

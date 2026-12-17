@@ -106,3 +106,21 @@ business-impact measurement.
 The retrospective anomaly diagnostic is not a production detector.
 The supplementary review does not select new predictive models,
 change thresholds or refit Part B using the held-out test set.
+
+## Part D engineering decisions
+
+| ID | Decision | Reason |
+|---|---|---|
+| ADR-050 | Select each local model or permitted fallback independently | Resource constraints must be recorded rather than concealed |
+| ADR-051 | Preserve policy identifiers in indexed strings | Exact policy references are searchable |
+| ADR-052 | Use cosine Chroma retrieval and RRF with k=60 | Comparable dense, sparse and hybrid retrieval |
+| ADR-053 | Select refusal threshold on the specified benchmark | Balance in-scope acceptance against unsupported questions |
+| ADR-054 | Require supported policy excerpts and sanitise output | Reduce unsupported claims and personal-data disclosure |
+| ADR-055 | Collect author-entered accuracy grades separately | Human assessment must not be fabricated |
+
+The threshold, retriever and model selection are retrospective.
+The small synthetic benchmark is not evidence of production safety.
+
+## Part D learned relevance decision
+
+Retain the original dense similarity threshold and injection checks. The learned decision uses six retrieval features and a regularised logistic model fitted on 30 development queries. The 24-question retrospective benchmark is not a held-out estimate of generalisation.

@@ -622,3 +622,32 @@ Part D and Part E reproduction commands will be added after implementation.
 
 The instructor's formal report names and evaluation criteria
 take precedence over illustrative filenames and example metrics.
+
+## Part D — Support assistant
+
+The local backend selection is recorded in `app/support_config.json`.
+
+- language: local; Qwen/Qwen2.5-0.5B-Instruct; 7ae557604adf67be50417f59c2c2f167def9a775
+- embedding: local; sentence-transformers/all-MiniLM-L6-v2; 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+- reranker: local; cross-encoder/ms-marco-MiniLM-L6-v2; 233902d25c440f23af6f7d6e94d2946bac0bee0a
+
+Selected retrieval strategy: reranked.
+
+Dense refusal threshold: 0.30.
+
+    PYTHONPATH=. python scripts/partD_build_index.py
+    PYTHONPATH=. python scripts/partD_support_assistant.py --human-review
+
+The persisted Chroma collection is rebuilt from the committed
+policies. No paid API or secret is required.
+
+The evaluation report is `reports/partD_support_assistant.md`.
+Human grades must be supplied by the author; the report states
+whether this requirement is complete.
+
+The earlier pre-Part-D review is a checkpoint-specific audit
+of its original dependency set, not a post-Part-D environment test.
+
+## Part D — answerability decision
+
+The support assistant retains its original guards and uses a frozen development-only relevance decision. See `reports/partD_answerability.md` and `reports/partD_support_assistant.md`. Reproduce the development fit with `PYTHONPATH=. python scripts/partD_answerability.py`.

@@ -1,0 +1,392 @@
+[
+  {
+    "question": "My takeaway bag contains somebody else's dishes.",
+    "expected": "ZPOL-RF-01",
+    "selected": "ZPOL-SF-01",
+    "features": [
+      0.3292207717895508,
+      0.3292207717895508,
+      -11.133152961730957,
+      0.21226119995117188,
+      0.16924620500194387,
+      0.22475493054271156
+    ]
+  },
+  {
+    "question": "What is the reimbursement period if I withdraw an order before acceptance?",
+    "expected": "ZPOL-RF-02",
+    "selected": "ZPOL-RF-02",
+    "features": [
+      0.5207631587982178,
+      0.5684630870819092,
+      2.896310567855835,
+      3.808319091796875,
+      0.2050376076200679,
+      0.4378803581901509
+    ]
+  },
+  {
+    "question": "What refund applies once meal preparation is underway?",
+    "expected": "ZPOL-RF-03",
+    "selected": "ZPOL-RF-03",
+    "features": [
+      0.5711036324501038,
+      0.5756494998931885,
+      2.9453673362731934,
+      7.320911407470703,
+      0.26777896034574034,
+      0.4434902852623582
+    ]
+  },
+  {
+    "question": "Is there compensation for a delivery more than half an hour overdue?",
+    "expected": "ZPOL-DL-01",
+    "selected": "ZPOL-DL-01",
+    "features": [
+      0.43353593349456787,
+      0.48394280672073364,
+      1.4451364278793335,
+      5.0064839124679565,
+      0.3880983703890695,
+      0.5056916360518973
+    ]
+  },
+  {
+    "question": "What happens when the courier remains unreachable?",
+    "expected": "ZPOL-DL-02",
+    "selected": "ZPOL-DL-02",
+    "features": [
+      0.31424248218536377,
+      0.5198136568069458,
+      0.4499186873435974,
+      9.079991281032562,
+      0.37433301957549137,
+      0.4179040505563268
+    ]
+  },
+  {
+    "question": "My card was charged but checkout failed. When is the debit reversed?",
+    "expected": "ZPOL-PY-01",
+    "selected": "ZPOL-PY-01",
+    "features": [
+      0.4739586114883423,
+      0.4739586114883423,
+      1.8883090019226074,
+      10.723233699798584,
+      0.2995047760396582,
+      0.3428184825246797
+    ]
+  },
+  {
+    "question": "Is there a maximum purchase amount for cash payments?",
+    "expected": "ZPOL-PY-02",
+    "selected": "ZPOL-PY-02",
+    "features": [
+      0.4095364212989807,
+      0.5091451406478882,
+      2.42183518409729,
+      9.283342599868774,
+      0.38225977384739046,
+      0.2709816256662697
+    ]
+  },
+  {
+    "question": "How long does permanent account closure take?",
+    "expected": "ZPOL-AC-01",
+    "selected": "ZPOL-AC-01",
+    "features": [
+      0.6032356023788452,
+      0.6395972967147827,
+      4.327368259429932,
+      10.740777969360352,
+      0.245728505243059,
+      0.3907872121225404
+    ]
+  },
+  {
+    "question": "What verification is required to replace my registered telephone number?",
+    "expected": "ZPOL-AC-02",
+    "selected": "ZPOL-AC-02",
+    "features": [
+      0.6378984451293945,
+      0.643219530582428,
+      4.213601589202881,
+      14.806000232696533,
+      0.4267980630255928,
+      0.6394430306556002
+    ]
+  },
+  {
+    "question": "What is the reporting window for a quality complaint?",
+    "expected": "ZPOL-QL-01",
+    "selected": "ZPOL-QL-01",
+    "features": [
+      0.43331408500671387,
+      0.6074501276016235,
+      3.2636306285858154,
+      13.01224684715271,
+      0.28586907836606706,
+      0.44420494606522665
+    ]
+  },
+  {
+    "question": "Can a declared allergy be communicated at checkout?",
+    "expected": "ZPOL-QL-02",
+    "selected": "ZPOL-QL-02",
+    "features": [
+      0.6987757086753845,
+      0.7152372598648071,
+      8.130668640136719,
+      16.98098659515381,
+      0.40857371811968296,
+      0.4788097481834298
+    ]
+  },
+  {
+    "question": "May multiple promotional vouchers be combined?",
+    "expected": "ZPOL-PR-01",
+    "selected": "ZPOL-PR-01",
+    "features": [
+      0.5022568106651306,
+      0.6056371927261353,
+      2.4040048122406006,
+      13.679967641830444,
+      0.30664790047104173,
+      0.341794534014748
+    ]
+  },
+  {
+    "question": "What are the conditions for Gold free delivery?",
+    "expected": "ZPOL-PR-02",
+    "selected": "ZPOL-PR-02",
+    "features": [
+      0.6223792433738708,
+      0.6223792433738708,
+      2.2317445278167725,
+      11.941248655319214,
+      0.3231143441251422,
+      0.37950198792216255
+    ]
+  },
+  {
+    "question": "How does doorstep delivery without contact work?",
+    "expected": "ZPOL-SF-01",
+    "selected": "ZPOL-SF-01",
+    "features": [
+      0.5509400963783264,
+      0.5509400963783264,
+      -8.587968826293945,
+      2.2315750122070312,
+      0.054478901920263,
+      0.3177839201126458
+    ]
+  },
+  {
+    "question": "Why might a courier call to confirm a late-night address?",
+    "expected": "ZPOL-SF-02",
+    "selected": "ZPOL-SF-02",
+    "features": [
+      0.5336451530456543,
+      0.5960484147071838,
+      3.421992063522339,
+      10.996587991714478,
+      0.36683675389461934,
+      0.4656070480010308
+    ]
+  },
+  {
+    "question": "What is the expiry period for a purchased gift card?",
+    "expected": "ZPOL-GC-04",
+    "selected": "ZPOL-GC-04",
+    "features": [
+      0.6700308322906494,
+      0.6700308322906494,
+      5.440531253814697,
+      15.124221324920654,
+      0.22294441479190383,
+      0.45305076113474135
+    ]
+  },
+  {
+    "question": "What is the deadline for a merchant cancellation dispute?",
+    "expected": "ZPOL-RP-07",
+    "selected": "ZPOL-RP-07",
+    "features": [
+      0.5962637066841125,
+      0.6296704411506653,
+      2.0699214935302734,
+      0.8150120973587036,
+      0.32574223800645824,
+      0.5861837928245701
+    ]
+  },
+  {
+    "question": "When are completed restaurant orders settled with merchants?",
+    "expected": "ZPOL-RP-09",
+    "selected": "ZPOL-RP-09",
+    "features": [
+      0.5846693515777588,
+      0.7387305498123169,
+      5.550300121307373,
+      7.575786828994751,
+      0.4514893537142924,
+      0.5811453970103139
+    ]
+  },
+  {
+    "question": "Can I reserve a dining table for a birthday?",
+    "expected": null,
+    "selected": "ZPOL-GC-04",
+    "features": [
+      0.238095223903656,
+      0.238095223903656,
+      -11.268442153930664,
+      0.09187507629394531,
+      0.10100044417143855,
+      0.0899070544775697
+    ]
+  },
+  {
+    "question": "Can a courier collect my prescription?",
+    "expected": null,
+    "selected": "ZPOL-SF-02",
+    "features": [
+      0.3202778100967407,
+      0.3725006580352783,
+      -8.547539710998535,
+      0.7550764083862305,
+      0.0,
+      0.09000366130207546
+    ]
+  },
+  {
+    "question": "What is the subscription price for Gold membership?",
+    "expected": null,
+    "selected": "ZPOL-PR-02",
+    "features": [
+      0.4789333939552307,
+      0.4789333939552307,
+      -3.1955597400665283,
+      7.696721792221069,
+      0.1629094382240738,
+      0.31313838871224553
+    ]
+  },
+  {
+    "question": "Can I choose a delivery partner by name?",
+    "expected": null,
+    "selected": "ZPOL-SF-01",
+    "features": [
+      0.30981695652008057,
+      0.39139628410339355,
+      -7.102727890014648,
+      3.0063133239746094,
+      0.12174354093974049,
+      0.2104885483184544
+    ]
+  },
+  {
+    "question": "What are the restaurant's opening hours next Sunday?",
+    "expected": null,
+    "selected": "ZPOL-RP-09",
+    "features": [
+      0.4033806324005127,
+      0.4033806324005127,
+      -4.66010856628418,
+      1.551529884338379,
+      0.13714172215076895,
+      0.2389705590340466
+    ]
+  },
+  {
+    "question": "Can wallet credits be transferred to another bank account?",
+    "expected": null,
+    "selected": "ZPOL-DL-01",
+    "features": [
+      0.21814775466918945,
+      0.21814775466918945,
+      -4.42684268951416,
+      5.028249740600586,
+      0.11373980338059794,
+      0.2593090198309803
+    ]
+  },
+  {
+    "question": "Do you provide insurance for restaurant employees?",
+    "expected": null,
+    "selected": "ZPOL-RP-09",
+    "features": [
+      0.4449455142021179,
+      0.4449455142021179,
+      -8.890263557434082,
+      0.30599498748779297,
+      0.17416800970415192,
+      0.2476555245923464
+    ]
+  },
+  {
+    "question": "Can I schedule delivery six months in advance?",
+    "expected": null,
+    "selected": "ZPOL-DL-01",
+    "features": [
+      0.4050130844116211,
+      0.4050130844116211,
+      -7.604790687561035,
+      1.377446174621582,
+      0.03551506386266776,
+      0.1313592957034124
+    ]
+  },
+  {
+    "question": "What is the molecular formula of methane?",
+    "expected": null,
+    "selected": "ZPOL-RF-03",
+    "features": [
+      0.028533637523651123,
+      0.028533637523651123,
+      -10.897127151489258,
+      0.28168392181396484,
+      0.12635342987582382,
+      0.06726835057835479
+    ]
+  },
+  {
+    "question": "How does a solar eclipse occur?",
+    "expected": null,
+    "selected": "ZPOL-RP-07",
+    "features": [
+      0.044209957122802734,
+      0.044209957122802734,
+      -11.207502365112305,
+      0.01971149444580078,
+      0.0,
+      0.02940223588906899
+    ]
+  },
+  {
+    "question": "Explain the rules of international chess.",
+    "expected": null,
+    "selected": "ZPOL-DL-01",
+    "features": [
+      0.15455323457717896,
+      0.15455323457717896,
+      -11.267313957214355,
+      0.004361152648925781,
+      0.1228413172165215,
+      0.06340773175200988
+    ]
+  },
+  {
+    "question": "What is the derivative of a cubic polynomial?",
+    "expected": null,
+    "selected": "ZPOL-RF-03",
+    "features": [
+      0.08478915691375732,
+      0.08478915691375732,
+      -11.369303703308105,
+      0.014925956726074219,
+      0.12635342987582382,
+      0.09772203087113376
+    ]
+  }
+]
