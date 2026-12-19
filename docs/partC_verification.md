@@ -66,8 +66,8 @@ Scope: data foundation, predictive modelling and customer intelligence.
 | PASS | Python syntax: scripts/partB_eta.py |
 | PASS | Python syntax: scripts/partB_neural.py |
 | PASS | Python syntax: scripts/partC_customer_intelligence.py |
-| PASS | Python syntax: scripts/review_parts_abc.py |
-| PASS | Python syntax: scripts/verify_environment.py |
+| PASS | Python syntax: scripts/partC_review_foundation.py |
+| PASS | Python syntax: scripts/partA_verify_environment.py |
 | PASS | Python syntax: tests/test_cleaning.py |
 | PASS | Python syntax: tests/test_customer_intelligence.py |
 | PASS | Python syntax: tests/test_predictive_models.py |
@@ -250,8 +250,8 @@ Scope: data foundation, predictive modelling and customer intelligence.
 | PASS | Python syntax: scripts/partB_eta.py |
 | PASS | Python syntax: scripts/partB_neural.py |
 | PASS | Python syntax: scripts/partC_customer_intelligence.py |
-| PASS | Python syntax: scripts/review_parts_abc.py |
-| PASS | Python syntax: scripts/verify_environment.py |
+| PASS | Python syntax: scripts/partC_review_foundation.py |
+| PASS | Python syntax: scripts/partA_verify_environment.py |
 | PASS | Python syntax: tests/test_cleaning.py |
 | PASS | Python syntax: tests/test_customer_intelligence.py |
 | PASS | Python syntax: tests/test_predictive_models.py |
@@ -473,3 +473,5 @@ Matched credential values are never printed. Any finding requires manual investi
 ## Outstanding assessment work
 
 Parts D and E, final dependency restoration in a fresh environment, full predictive-model training reproduction, academic interpretation review and submission compliance remain outstanding. Repository visibility must be confirmed before publication. Commit-date shortfalls are not concealed.
+
+Historical acceptance record. Checksum entries refer to the files and checkpoint inspected when this review was originally performed.

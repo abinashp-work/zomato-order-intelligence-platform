@@ -49,7 +49,7 @@ Docker runtime verification remains pending.
 
 Executed: 2026-12-15 20:19:09 IST
 
-Command: `.venv/bin/python scripts/verify_environment.py`
+Command: `.venv/bin/python scripts/partA_verify_environment.py`
 
     No broken requirements found.
     Python: 3.12.3
@@ -492,7 +492,7 @@ Recorded: 2026-12-16T20:38:54+05:30
 - Passed checks: 225
 - Failed checks: 0
 - Review items: 5
-- Evidence: `docs/pre_partD_review.md`
+- Evidence: `docs/partC_verification.md`
 - Original checkpoint: `f032866aee431621b5889078d432374877662674`
 
 The review preserves the original datasets, five analytical reports,
@@ -546,3 +546,22 @@ Parts A-D remain preserved at their published checkpoint.
 Recorded: 2026-12-18T23:36:23+05:30
 
 Consolidated the README, documented the implemented architecture and recorded submission readiness. Existing analytical models, reports and application source remain unchanged.
+
+## GH-19E to GH-19H: Final engineering acceptance
+
+Recorded: 2026-12-19T21:18:35.166336+05:30
+
+- Protected analytical artifacts: 32 verified.
+- Regression suite: 55 tests passed.
+- Dependency consistency: passed.
+- Learned answer-selection fit and threshold: reproduced.
+- API contract: passed.
+- Actual Uvicorn HTTP acceptance: passed.
+- Docker build and HTTP acceptance: passed.
+- Submission inventory: seven reports, four models, four prompts.
+
+The independent training reproduction was previously completed
+at checkpoint `a73c3409bde0998fd9ddad588031628ca38141cd`.
+
+No predictive retraining, test-set tuning or replacement of
+author-entered human grades was performed during consolidation.

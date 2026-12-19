@@ -116,3 +116,12 @@ Run from the repository root:
     PYTHONPATH=. python tests/api_checks.py
 
 Full fresh-clone training reproduction remains part of the final project audit.
+
+## Network transport acceptance
+
+The six API endpoints were checked over actual HTTP using
+Uvicorn and the built Docker image.
+
+Network acceptance is separate from the in-process latency
+benchmark. In-process percentile measurements do not establish
+network latency or production throughput.

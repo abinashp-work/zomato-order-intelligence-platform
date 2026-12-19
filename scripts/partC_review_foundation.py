@@ -1817,10 +1817,10 @@ regenerate their corresponding data, reports and model artifacts.
 The pre-Part-D review preserves existing trained models and
 executes independent checks:
 
-    PYTHONPATH=. python scripts/review_parts_abc.py
+    PYTHONPATH=. python scripts/partC_review_foundation.py
     PYTHONPATH=. python -m unittest discover -s tests -p 'test_*.py' -v
 
-The review report is recorded in `docs/pre_partD_review.md`.
+The review report is recorded in `docs/partC_verification.md`.
 Part D and Part E reproduction commands will be added after implementation.
 
 The instructor's formal report names and evaluation criteria
@@ -1998,7 +1998,7 @@ def write_review():
         ),
     ]
 
-    report = Path("docs/pre_partD_review.md")
+    report = Path("docs/partC_verification.md")
 
     report.write_text(
         "\n\n".join(text).rstrip() + "\n",
@@ -2011,7 +2011,7 @@ Recorded: {timestamp}
 - Passed checks: {COUNTS["PASS"]}
 - Failed checks: {COUNTS["FAIL"]}
 - Review items: {COUNTS["REVIEW"]}
-- Evidence: `docs/pre_partD_review.md`
+- Evidence: `docs/partC_verification.md`
 - Original checkpoint: `{BASELINE}`
 
 The review preserves the original datasets, five analytical reports,

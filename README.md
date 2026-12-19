@@ -287,7 +287,7 @@ The verified environment uses Python 3.12.3 and CPU-only PyTorch.
 
     torch_pin=$(grep '^torch==' requirements.txt)
     python -m pip install --index-url https://download.pytorch.org/whl/cpu --no-deps "$torch_pin"
-    python -m pip install -r requirements.txt
+    python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
     python -m pip check
 
 Configured public support-model files must be available locally
@@ -361,3 +361,44 @@ log, architecture and submission readiness register.
 
 The existing Git history will be retained without backdating.
 The project is not intended for external production deployment.
+
+## Complete reproduction
+
+Use a separate checkout with Python 3.12 and a CPU environment.
+
+    python -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+    python -m pip check
+    export PYTHONPATH=.
+    export PYTHONHASHSEED=42
+    export OMP_NUM_THREADS=2
+    export MKL_NUM_THREADS=2
+    export OPENBLAS_NUM_THREADS=2
+
+    python data/generate_data.py
+    python scripts/partA_clean_and_audit.py
+    python scripts/partB_eta.py
+    python scripts/partB_cancel.py
+    python scripts/partB_neural.py
+    python scripts/partC_customer_intelligence.py
+    python scripts/partD_build_index.py
+    python scripts/partD_answerability.py
+    python scripts/partD_support_assistant.py
+    python scripts/partE_serving_and_responsible_ai.py
+    python -m unittest discover -s tests -p 'test_*.py' -v
+    python tests/api_checks.py
+    python scripts/partE_verify_transport.py uvicorn
+    docker build -t order-intelligence .
+    REPRO_IMAGE=order-intelligence python scripts/partE_verify_transport.py docker
+
+The four required predictive artifacts remain in `models/`.
+The additional support relevance parameters are stored in
+`app/answerability_parameters.json`.
+
+The independent reproduction established numerical agreement
+with the published analytical artifacts. Runtime measurements
+vary with machine load. See `docs/reproduction_report.md`.
+The support benchmark is retrospective and retains two false
+refusals. Existing human grades must not be replaced by
+automatically assigned scores.

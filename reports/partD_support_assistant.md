@@ -549,7 +549,7 @@ Complete refusals: 8/8.
 
 ### Final answer-selection method
 
-Frozen learned answerability decision: the original dense cosine threshold and content/security guards remain active. The six retrieval features are standardised and evaluated by the development-only regularised logistic model; its frozen threshold and parameters are in models/partD_answerability.json. The old raw-logit threshold was a predecessor experiment, not an additional serving gate when the learned model is enabled. Generation abstention and malformed generation retain the existing extractive policy fallback, which is explicitly distinguished from a successful generated response. Assessment is retrospective, not independent or production validation.
+Frozen learned answerability decision: the original dense cosine threshold and content/security guards remain active. The six retrieval features are standardised and evaluated by the development-only regularised logistic model; its frozen threshold and parameters are in app/answerability_parameters.json. The old raw-logit threshold was a predecessor experiment, not an additional serving gate when the learned model is enabled. Generation abstention and malformed generation retain the existing extractive policy fallback, which is explicitly distinguished from a successful generated response. Assessment is retrospective, not independent or production validation.
 
 ## Reproduction and limitations
 
@@ -565,3 +565,15 @@ The selected backend configuration is saved in app/support_config.json. Model re
 | tickets.csv | ca8371669cdc407f30f6e829bd7e7332a3fbb8c3c09b239774764069d91449bc |
 | help_center.json | ec9aad976efa413857577827094680c7c7fd8cddc12810639f8ebf921d9c1720 |
 | golden_set.json | 412a76dc2c5d4e5bc0f5f53cd1f7c7cacc9325bc823dd6c351a819da7fced189 |
+
+## Development-fit acceptance
+
+The development-only regularised logistic model uses six measured retrieval features. Its stored standardisation, coefficients and threshold were reproduced from the recorded development questions. The original content, injection and dense-similarity gates remain active. The score is not a calibrated customer-outcome probability.
+
+Development questions: 30; supported: 18; unsupported: 12. Out-of-fold balanced rate: 0.944444. Frozen threshold: 0.618034274265.
+
+Retrospective assessment: 14/16 correct, 0 incorrect, 8/8 unsupported refusals. These questions have been inspected during development and are not an independent generalisation estimate.
+
+Eight author-entered accuracy grades are recorded in the main support report. The two false refusals, if present, are limitations rather than evidence of unsupported answers.
+
+Reproduce the development fit: `PYTHONPATH=. python scripts/partD_answerability.py`. Reproduce the full support evaluation: `PYTHONPATH=. python scripts/partD_support_assistant.py --human-review`.

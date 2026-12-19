@@ -21,5 +21,5 @@
   "answer_decoding": "expanded_query_calibrated_extraction",
   "minimum_reranker_logit": -1.3728205412626266,
   "query_expansion": "operational_glossary",
-  "answerability_model": "models/partD_answerability.json"
+  "answerability_model": "app/answerability_parameters.json"
 }

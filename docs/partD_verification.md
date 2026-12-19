@@ -83,7 +83,7 @@ The original evaluation evidence was preserved. Unexpected untracked root files 
 | PASS | Original checksum: models/cancel_threshold.json |
 | PASS | Original checksum: models/cancel_mlp.pt |
 | PASS | Original checksum: reports/partC_customer_intelligence.md |
-| PASS | Original checksum: docs/pre_partD_review.md |
+| PASS | Original checksum: docs/partC_verification.md |
 | PASS | Original artifact preserved: data/anomaly_truth.csv |
 | PASS | Original artifact preserved: data/customers.csv |
 | PASS | Original artifact preserved: data/generate_data.py |
@@ -117,7 +117,7 @@ The original evaluation evidence was preserved. Unexpected untracked root files 
 | PASS | Original artifact preserved: scripts/partB_eta.py |
 | PASS | Original artifact preserved: scripts/partB_neural.py |
 | PASS | Original artifact preserved: scripts/partC_customer_intelligence.py |
-| PASS | Original artifact preserved: scripts/verify_environment.py |
+| PASS | Original artifact preserved: scripts/partA_verify_environment.py |
 | PASS | Original artifact preserved: src/__init__.py |
 | PASS | Original artifact preserved: src/cleaning.py |
 | PASS | Original artifact preserved: src/customer_intelligence.py |
@@ -515,7 +515,7 @@ The original evaluation evidence was preserved. Unexpected untracked root files 
 | PASS | Original checksum: models/cancel_threshold.json |
 | PASS | Original checksum: models/cancel_mlp.pt |
 | PASS | Original checksum: reports/partC_customer_intelligence.md |
-| PASS | Original checksum: docs/pre_partD_review.md |
+| PASS | Original checksum: docs/partC_verification.md |
 | PASS | Original artifact preserved: data/anomaly_truth.csv |
 | PASS | Original artifact preserved: data/customers.csv |
 | PASS | Original artifact preserved: data/generate_data.py |
@@ -549,7 +549,7 @@ The original evaluation evidence was preserved. Unexpected untracked root files 
 | PASS | Original artifact preserved: scripts/partB_eta.py |
 | PASS | Original artifact preserved: scripts/partB_neural.py |
 | PASS | Original artifact preserved: scripts/partC_customer_intelligence.py |
-| PASS | Original artifact preserved: scripts/verify_environment.py |
+| PASS | Original artifact preserved: scripts/partA_verify_environment.py |
 | PASS | Original artifact preserved: src/__init__.py |
 | PASS | Original artifact preserved: src/cleaning.py |
 | PASS | Original artifact preserved: src/customer_intelligence.py |
@@ -596,3 +596,5 @@ The earlier failed functional evaluation was preserved before this corrective ex
 ## Part D handoff
 
 Part D acceptance: automated evaluation and eight author-entered grades complete. Part E remains pending. The baseline analytical replay passed 225 checks; full Part B retraining remains a final reproduction task.
+
+Historical acceptance record. The review is associated with Part D and does not replace the final Part E acceptance report.

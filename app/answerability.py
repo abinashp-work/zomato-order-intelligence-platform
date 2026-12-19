@@ -282,7 +282,7 @@ def reproduce():
     from app.support import PolicyIndex
     root = Path(__file__).resolve().parents[1]
     load = lambda p: json.loads((root / p).read_text())
-    model = load("models/partD_answerability.json")
+    model = load("app/answerability_parameters.json")
     dev = load("data/partD_answerability_development.json")
     index = PolicyIndex(load("app/support_config.json"))
     require(model["glossary"] == current_glossary(), "Operational glossary changed")

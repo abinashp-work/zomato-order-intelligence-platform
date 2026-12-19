@@ -49,3 +49,12 @@ GH-20: reconcile results, inspect credentials and submission files,
 confirm public visibility and verify the main-branch submission.
 
 The advanced research project is a separate extension.
+
+## Final engineering update
+
+The independent reproduction and final engineering consolidation
+have passed. The submission inventory, regression tests,
+application contract and actual HTTP transports were verified.
+
+Final public visibility, assessment inspection and submission
+remain pending. The commit-day shortfall remains documented.
