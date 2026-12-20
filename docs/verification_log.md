@@ -815,3 +815,25 @@ The fixed-port command above is its manual equivalent.
 
 No model, threshold, dataset or analytical report was changed
 during this documentation refinement.
+
+## Reproduction check — 2026-12-20 21:01 IST
+
+Revision evaluated: `2e749777bcd18782b51df0b7b81f720cfa3154d3`.
+
+All 55 regression tests passed. Dependency consistency,
+release gates and API tests were checked again using the
+existing environment. The deliberate constant-feature
+failure returned a non-zero exit status.
+
+Saved model predictions were finite and within their
+required output domains. ETA improvement, cancellation
+average precision and the experiment log were reconciled
+against the frozen model artifacts. The intervention
+thresholds and classification-cost assumptions were unchanged.
+
+The seven assessment reports, four model artifacts and
+four prompt files remain intact. No dataset, fitted model,
+application source or analytical result was modified.
+
+The earlier independent reproduction evidence and
+documented evaluation limitations remain applicable.
