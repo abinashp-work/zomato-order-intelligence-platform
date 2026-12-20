@@ -1,0 +1,201 @@
+# Final independent submission review
+
+Recorded: 2026-12-20T20:42:49.200719+05:30
+Reviewed published code checkpoint: `eb7d54e885d8446b61997080ca8f03eeb60b44bf`.
+
+## Verified scope
+
+The original analytical artifacts were reproduced independently during the earlier project review. This final checkout repeated the instructor generator, Part A, regression suite, model acceptance, distribution calculations and API assertions. Full model training was not repeated because the verified analytical artifacts are unchanged.
+
+## Executed checks
+
+- Main branch
+- Expected published release
+- Clean working tree
+- Local and remote commit hashes agree
+- git_integrity: expected exit status 0
+- release_whitespace: expected exit status 0
+- independent_checkout: expected exit status 0
+- Independent checkout matches published GitHub commit
+- Independent checkout is clean
+- Exactly seven assessment reports
+- Exactly four model artifacts
+- Exactly four required prompts
+- Required file: README.md
+- Required file: requirements.txt
+- Required file: Dockerfile
+- Required file: .gitignore
+- Required file: .dockerignore
+- Required file: data/generate_data.py
+- Required file: src/cleaning.py
+- Required file: src/features.py
+- Required file: app/main.py
+- Required file: guardrails/input_guard.py
+- Required file: guardrails/output_guard.py
+- Required file: mlops/pipeline_gates.py
+- Required file: mlops/monitoring.py
+- Required file: mlops/drift.py
+- Required file: tests/api_checks.py
+- Required file: experiments/experiment_log.csv
+- Required file: docs/verification_log.md
+- Required file: docs/reproduction_report.md
+- Required file: docs/model_card_eta.md
+- Required file: docs/model_card_cancel_risk.md
+- Required file: docs/decisions.md
+- cancel_mlp.pt: 25,845 bytes
+- eta_pipeline.joblib: 3,486 bytes
+- cancel_threshold.json: 230 bytes
+- cancel_pipeline.joblib: 55,150 bytes
+- Original artifact preserved: data/anomaly_truth.csv
+- Original artifact preserved: data/customers.csv
+- Original artifact preserved: data/generate_data.py
+- Original artifact preserved: data/golden_set.json
+- Original artifact preserved: data/help_center.json
+- Original artifact preserved: data/interactions.csv
+- Original artifact preserved: data/oos_questions.json
+- Original artifact preserved: data/orders.csv
+- Original artifact preserved: data/partD_answerability_development.json
+- Original artifact preserved: data/partD_human_scores.json
+- Original artifact preserved: data/restaurants.csv
+- Original artifact preserved: data/splits/.gitkeep
+- Original artifact preserved: data/test.csv
+- Original artifact preserved: data/test_imputed.csv
+- Original artifact preserved: data/tickets.csv
+- Original artifact preserved: data/train.csv
+- Original artifact preserved: data/train_imputed.csv
+- Original artifact preserved: experiments/.gitkeep
+- Original artifact preserved: experiments/experiment_log.csv
+- Original artifact preserved: guardrails/__init__.py
+- Original artifact preserved: guardrails/input_guard.py
+- Original artifact preserved: guardrails/output_guard.py
+- Original artifact preserved: models/.gitkeep
+- Original artifact preserved: models/cancel_mlp.pt
+- Original artifact preserved: models/cancel_pipeline.joblib
+- Original artifact preserved: models/cancel_threshold.json
+- Original artifact preserved: models/eta_pipeline.joblib
+- Original artifact preserved: prompts/.gitkeep
+- Original artifact preserved: prompts/judge_rubric.txt
+- Original artifact preserved: prompts/rag_answer.txt
+- Original artifact preserved: prompts/triage_few_shot.txt
+- Original artifact preserved: prompts/triage_zero_shot.txt
+- Original artifact preserved: reports/partA_data_audit.md
+- Original artifact preserved: reports/partB_cancel_risk.md
+- Original artifact preserved: reports/partB_eta_model.md
+- Original artifact preserved: reports/partB_neural_challenger.md
+- Original artifact preserved: reports/partC_customer_intelligence.md
+- Original artifact preserved: reports/partD_support_assistant.md
+- Original artifact preserved: scripts/partA_clean_and_audit.py
+- Original artifact preserved: scripts/partA_verify_environment.py
+- Original artifact preserved: scripts/partB_cancel.py
+- Original artifact preserved: scripts/partB_eta.py
+- Original artifact preserved: scripts/partB_neural.py
+- Original artifact preserved: scripts/partC_customer_intelligence.py
+- Original artifact preserved: scripts/partC_review_foundation.py
+- Original artifact preserved: scripts/partD_answerability.py
+- Original artifact preserved: scripts/partD_build_index.py
+- Original artifact preserved: scripts/partD_support_assistant.py
+- Original artifact preserved: src/__init__.py
+- Original artifact preserved: src/cleaning.py
+- Original artifact preserved: src/customer_intelligence.py
+- Original artifact preserved: src/features.py
+- Original artifact preserved: src/modelling.py
+- Original artifact preserved: src/neural.py
+- Original artifact preserved: src/recommender.py
+- generator_reproduction: expected exit status 0
+- partA_reproduction: expected exit status 0
+- Reproduction checksum: data/anomaly_truth.csv
+- Reproduction checksum: data/customers.csv
+- Reproduction checksum: data/generate_data.py
+- Reproduction checksum: data/golden_set.json
+- Reproduction checksum: data/help_center.json
+- Reproduction checksum: data/interactions.csv
+- Reproduction checksum: data/oos_questions.json
+- Reproduction checksum: data/orders.csv
+- Reproduction checksum: data/partD_answerability_development.json
+- Reproduction checksum: data/partD_human_scores.json
+- Reproduction checksum: data/restaurants.csv
+- Reproduction checksum: data/splits/.gitkeep
+- Reproduction checksum: data/test.csv
+- Reproduction checksum: data/test_imputed.csv
+- Reproduction checksum: data/tickets.csv
+- Reproduction checksum: data/train.csv
+- Reproduction checksum: data/train_imputed.csv
+- Reproduction checksum: experiments/.gitkeep
+- Reproduction checksum: experiments/experiment_log.csv
+- Reproduction checksum: guardrails/__init__.py
+- Reproduction checksum: guardrails/input_guard.py
+- Reproduction checksum: guardrails/output_guard.py
+- Reproduction checksum: models/.gitkeep
+- Reproduction checksum: models/cancel_mlp.pt
+- Reproduction checksum: models/cancel_pipeline.joblib
+- Reproduction checksum: models/cancel_threshold.json
+- Reproduction checksum: models/eta_pipeline.joblib
+- Reproduction checksum: prompts/.gitkeep
+- Reproduction checksum: prompts/judge_rubric.txt
+- Reproduction checksum: prompts/rag_answer.txt
+- Reproduction checksum: prompts/triage_few_shot.txt
+- Reproduction checksum: prompts/triage_zero_shot.txt
+- Reproduction checksum: reports/partA_data_audit.md
+- Reproduction checksum: reports/partB_cancel_risk.md
+- Reproduction checksum: reports/partB_eta_model.md
+- Reproduction checksum: reports/partB_neural_challenger.md
+- Reproduction checksum: reports/partC_customer_intelligence.md
+- Reproduction checksum: reports/partD_support_assistant.md
+- Reproduction checksum: scripts/partA_clean_and_audit.py
+- Reproduction checksum: scripts/partA_verify_environment.py
+- Reproduction checksum: scripts/partB_cancel.py
+- Reproduction checksum: scripts/partB_eta.py
+- Reproduction checksum: scripts/partB_neural.py
+- Reproduction checksum: scripts/partC_customer_intelligence.py
+- Reproduction checksum: scripts/partC_review_foundation.py
+- Reproduction checksum: scripts/partD_answerability.py
+- Reproduction checksum: scripts/partD_build_index.py
+- Reproduction checksum: scripts/partD_support_assistant.py
+- Reproduction checksum: src/__init__.py
+- Reproduction checksum: src/cleaning.py
+- Reproduction checksum: src/customer_intelligence.py
+- Reproduction checksum: src/features.py
+- Reproduction checksum: src/modelling.py
+- Reproduction checksum: src/neural.py
+- Reproduction checksum: src/recommender.py
+- dataset_contract: expected exit status 0
+- Every tracked Python file parsed
+- dependency_consistency: expected exit status 0
+- final_regression: expected exit status 0
+- All 55 regression tests passed
+- final_release_gate: expected exit status 0
+- Passing release-gate evidence
+- final_negative_gate: expected exit status 1
+- Correct deliberate failure reason
+- numerical_reconciliation: expected exit status 0
+- final_api_checks: expected exit status 0
+- Standalone API acceptance
+- Previously completed uvicorn_transport.log
+- Previously completed docker_transport.log
+- Previously completed Docker build
+- Original benchmark evidence located
+- Exactly 200 measured prediction requests
+- No failed benchmark requests
+- Rolling cancellation gauge covers 100 predictions
+- Ordered latency percentiles
+- 200 actual prediction records
+- Twenty published log samples match actual records
+- Prediction logs contain only allowed fields
+- Recognised credential signatures absent in 145 reachable blobs
+- No recognised prohibited historical paths
+- Runtime path ignored: logs/predictions.jsonl
+- Runtime path ignored: chroma_store/example
+- Minimum twelve genuine commits
+
+## Documented limitations
+
+- Part D retains its two retrospective false refusals.
+- The local judge required the explicitly recorded scoring fallback.
+- Synthetic data does not establish real production performance.
+- Secret-signature scanning is not a guarantee that every possible secret is absent.
+- Genuine history does not satisfy eight distinct commit days; no dates were fabricated.
+- Final grading and any history exception remain the instructor's decision.
+
+## Release boundary
+
+The code and analytical artifacts remain frozen. This final documentation update records the independent review. Public visibility and actual submission are verified separately.

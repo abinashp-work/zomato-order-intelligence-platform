@@ -161,8 +161,6 @@ verification. All four model checksums were preserved.
 The neural challenger is retained for comparative evaluation.
 Weighted XGBoost is the selected cancellation-serving model.
 
-The neural challenger remains comparative evidence.
-Weighted XGBoost is the selected cancellation-serving model.
 
 ## Part C — Customer intelligence execution
 
@@ -195,7 +193,7 @@ Regression tests:
 
     PYTHONPATH=. python -m unittest discover -s tests -p 'test_*.py' -v
 
-Result: 24 tests passed.
+Historical Part C checkpoint: 24 tests passed. The final cumulative suite contains 55 passing tests.
 
 The anomaly detector achieved F1=1.0 on injected synthetic cases.
 This does not establish real-world anomaly detection performance.
@@ -285,8 +283,8 @@ Execute from the repository root in the following order.
 | python scripts/partB_cancel.py | Stage B2 execution passed |
 | python scripts/partB_neural.py | Stage B3 execution passed |
 | python scripts/partC_customer_intelligence.py | Part C acceptance assertions passed |
-| python scripts/partD_answerability.py | Reproduced development-only fit |
 | python scripts/partD_build_index.py | Collection count: 18 |
+| python scripts/partD_answerability.py | Reproduced development-only fit |
 | python scripts/partD_support_assistant.py --human-review | Support evaluation and author review |
 | python -m unittest discover -s tests -p 'test_*.py' -v | Regression tests pass |
 | python -m mlops.pipeline_gates | ALL RELEASE GATES PASSED |
@@ -336,6 +334,7 @@ Verify the container interfaces with:
 
 - docs/verification_log.md
 - docs/reproduction_report.md
+- docs/final_review.md
 - docs/system_architecture.md
 - docs/model_card_eta.md
 - docs/model_card_cancel_risk.md
