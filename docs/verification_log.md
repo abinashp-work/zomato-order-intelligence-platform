@@ -741,3 +741,77 @@ Container build command:
     docker build -t order-intelligence-gh20:20261220_202203 .
 
 Container execution is performed by `scripts/partE_verify_transport.py docker`, which starts and removes the temporary API container.
+
+## Final assessment evidence clarification
+
+### Human oversight and cost reconciliation
+
+The frozen intervention boundaries are 0.57 and 0.73.
+They remain unchanged from the published acceptance run.
+
+| Action | Orders | Orders per 1000 | FP | FN | Cost INR/1000 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No action | 1940 | 811.04 | 0 | 59 | 2959.87 |
+| Confirmation message | 255 | 106.61 | 220 | 0 | 1379.60 |
+| Human support call | 197 | 82.36 | 134 | 0 | 840.30 |
+
+Total classification cost: INR 5179.77 per 1000 orders.
+
+The calculation uses the Part B assumptions of INR 120 per
+false negative and INR 15 per false positive. The denominator
+is the full held-out evaluation population.
+
+These are classification-cost estimates, not measured message
+delivery costs, staffing costs or causal intervention savings.
+Actual intervention effectiveness requires operational evaluation.
+The thresholds were not changed using these held-out results.
+
+### Privacy and monitoring
+
+Prediction logs omit entity identifiers rather than replacing
+them with persistent pseudonyms. Aggregate latency and prediction
+monitoring do not require customer-level identification, and
+persistent pseudonyms would retain linkage risk.
+
+The ETA confidence value is an error-based proxy, not an
+individual prediction interval. Cancellation scores have not
+been established as calibrated probabilities.
+
+The 200-request benchmark measures sequential test-client
+performance, not concurrent production throughput.
+
+### API contract
+
+The six assessed endpoints retain their required names and
+response contracts. Recommendation and triage endpoints are
+additional interfaces, not substitutes for assessed endpoints.
+
+### Reproducing the verified container
+
+The independent release run built the following image and
+successfully exercised its HTTP interfaces.
+
+```bash
+docker build -t order-intelligence-gh20:20261220_202203 .
+```
+
+The equivalent manual container invocation is:
+
+```bash
+docker run --rm -p 127.0.0.1:8000:8000 -e OMP_NUM_THREADS=2 -e TOKENIZERS_PARALLELISM=false order-intelligence-gh20:20261220_202203
+```
+
+In a separate terminal:
+
+```bash
+curl --fail http://127.0.0.1:8000/health
+```
+
+Recorded health response: `{"status": "ok"}`.
+
+The completed transport verification used
+`scripts/partE_verify_transport.py` with a temporary local port.
+The fixed-port command above is its manual equivalent.
+
+No model, threshold, dataset or analytical report was changed
+during this documentation refinement.
