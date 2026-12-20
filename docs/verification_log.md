@@ -837,3 +837,31 @@ application source or analytical result was modified.
 
 The earlier independent reproduction evidence and
 documented evaluation limitations remain applicable.
+
+## Reproduction check — 2026-12-20 21:09 IST
+
+Revision evaluated: `dce1adf52ce66a2d90fc88ee049befe9e46704ad`.
+
+The tracked inventory contains 101 files.
+All 41 Python files were parsed and compiled.
+CSV row structure, JSON parsing and model artifact sizes were checked.
+
+Dependency consistency, 55 regression tests, release gates and
+API tests passed. The deliberate constant-feature failure returned
+the expected non-zero exit status.
+
+ETA RMSE was 4.920069 minutes, representing a
+66.64% improvement over the mean baseline.
+Cancellation average precision was
+0.340059.
+
+The intervention cost reconciled to INR
+5179.77 per 1000 orders under
+the stated classification-cost assumptions.
+
+Documentation formatting was inspected separately from technical
+content. Datasets, fitted models, analytical reports and Python
+source files were preserved.
+
+The previously documented independent review, evaluation
+limitations and genuine commit chronology remain applicable.
