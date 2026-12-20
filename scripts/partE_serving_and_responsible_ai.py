@@ -1,479 +1,382 @@
-"""Execute release gates and reproduce the Part E report."""
+"""Reproduce release, monitoring, drift and responsible-AI evidence."""
 
 import json
 import os
-import runpy
-import socket
 import subprocess
 import sys
-import time
 
 from datetime import datetime, timezone
 from pathlib import Path
 
-import httpx
 import numpy as np
+import pandas as pd
 
-from mlops.quality import (
-    partitions,
-    release_gates,
-    drift_report,
-    fairness_report,
-)
+from fastapi.testclient import TestClient
 
+from app.main import app, OrderRequest
+from mlops.pipeline_gates import evaluate, partitions
+from mlops.drift import evaluate as evaluate_drift, weather_counts
+from mlops.governance import fairness, oversight, privacy
+from mlops.monitoring import Monitor
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "logs/partE"
-
-OUT.mkdir(parents=True, exist_ok=True)
-
-
-def format_value(value):
-    if value is None:
-        return "N/A"
-
-    if isinstance(value, (float, np.floating)):
-        return f"{value:.6f}"
-
-    return str(value).replace("|", "\\|")
+SEED = 42
 
 
 def table(headers, rows):
+    def cell(value):
+        if value is None:
+            return "N/A"
+        if isinstance(value, (float, np.floating)):
+            return f"{value:.6f}"
+        return str(value).replace("|", "\\|")
+
     lines = [
         "| " + " | ".join(headers) + " |",
         "| " + " | ".join(["---"] * len(headers)) + " |",
     ]
 
-    for row in rows:
-        lines.append(
-            "| " + " | ".join(
-                format_value(value) for value in row
-            ) + " |"
-        )
+    lines.extend(
+        "| " + " | ".join(map(cell, row)) + " |"
+        for row in rows
+    )
 
     return "\n".join(lines)
 
 
-def free_port():
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        return listener.getsockname()[1]
+def store(path, value):
+    path = ROOT / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value.strip() + "\n", encoding="utf-8")
 
 
-def start_server(port, run_directory, request_log):
-    environment = dict(os.environ)
+def gate_execution():
+    records = []
 
-    environment.update({
-        "ORDER_API_LOG": str(request_log),
-        "OMP_NUM_THREADS": "2",
-        "MKL_NUM_THREADS": "2",
-        "OPENBLAS_NUM_THREADS": "2",
-    })
+    for arguments, expected in (
+        ([], 0),
+        (["--deliberate-failure"], 1),
+    ):
+        command = [
+            sys.executable, "-m", "mlops.pipeline_gates", *arguments
+        ]
 
-    output = (
-        run_directory / "uvicorn.log"
-    ).open("w", encoding="utf-8")
-
-    started = time.perf_counter()
-
-    process = subprocess.Popen(
-        [
-            sys.executable, "-m", "uvicorn",
-            "app.main:app",
-            "--host", "127.0.0.1",
-            "--port", str(port),
-            "--no-access-log",
-        ],
-        cwd=ROOT,
-        env=environment,
-        stdout=output,
-        stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
-
-    return process, output, started
-
-
-def await_ready(process, client):
-    started = time.monotonic()
-    deadline = started + 360
-    last_notice = started
-    last_result = "No HTTP response"
-
-    while time.monotonic() < deadline:
-        code = process.poll()
-
-        if code is not None:
-            raise RuntimeError(
-                f"Uvicorn exited before readiness; "
-                f"exit code={code}; "
-                f"last HTTP result={last_result}"
-            )
-
-        try:
-            response = client.get("/health", timeout=5)
-
-            last_result = f"HTTP {response.status_code}"
-
-            if response.status_code == 200:
-                payload = response.json()
-
-                if payload.get("status") == "ready":
-                    print("Local HTTP readiness verified.")
-                    return
-
-        except (httpx.TransportError, ValueError) as exc:
-            last_result = type(exc).__name__
-
-        now = time.monotonic()
-
-        if now - last_notice >= 15:
-            print(
-                f"Waiting for readiness: "
-                f"{now - started:.0f}s; "
-                f"last result: {last_result}",
-                flush=True,
-            )
-            last_notice = now
-
-        time.sleep(1)
-
-    raise TimeoutError(
-        f"API readiness timed out; "
-        f"last result={last_result}"
-    )
-
-
-def benchmark(client, fixtures):
-    rows = []
-
-    for route, payload in fixtures.items():
-
-        def request():
-            if payload is None:
-                return client.get(route)
-
-            return client.post(route, json=payload)
-
-        warmup = request()
-
-        if warmup.status_code != 200:
-            raise RuntimeError(
-                f"Warm-up request failed: {route}"
-            )
-
-        count = 5 if route.startswith("/support/") else 30
-
-        elapsed = []
-
-        for _ in range(count):
-            start = time.perf_counter_ns()
-
-            response = request()
-
-            duration = (
-                time.perf_counter_ns() - start
-            ) / 1_000_000
-
-            if response.status_code != 200:
-                raise RuntimeError(
-                    f"Benchmark request failed: {route}"
-                )
-
-            elapsed.append(duration)
-
-        values = np.asarray(elapsed, dtype=float)
-
-        p50, p95, p99 = np.percentile(
-            values, [50, 95, 99]
+        result = subprocess.run(
+            command,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
         )
 
-        throughput = 1000.0 * count / values.sum()
+        output = result.stdout + result.stderr
 
-        rows.append((
-            route,
-            count,
-            float(p50),
-            float(p95),
-            float(p99),
-            float(throughput),
-        ))
+        print(output, end="")
+        print("Exit status:", result.returncode)
 
-        print(
-            f"{route}: P50={p50:.2f}ms; "
-            f"P95={p95:.2f}ms; "
-            f"P99={p99:.2f}ms"
+        assert result.returncode == expected
+
+        records.append(
+            " ".join(["$ PYTHONPATH=. python -m mlops.pipeline_gates", *arguments])
+            + "\n"
+            + output
+            + f"Exit status: {result.returncode}"
         )
 
-    return rows
+    return "\n\n".join(records)
 
 
-def validate_request_log(path):
+def benchmark(test, directory):
+    path = directory / "predictions.jsonl"
+
+    complete = test.dropna(subset=list(OrderRequest.model_fields))
+    sample = complete.sample(n=100, random_state=SEED)
+
+    measurements = {
+        "/predict/eta": [],
+        "/predict/cancel-risk": [],
+    }
+
+    import time
+
+    with TestClient(app) as client:
+        assert client.get("/health").json() == {"status": "ok"}
+
+        app.state.service.monitor = Monitor(path)
+
+        for _, row in sample.iterrows():
+            payload = OrderRequest.model_validate({
+                field: row[field]
+                for field in OrderRequest.model_fields
+            }).model_dump(mode="json")
+
+            for endpoint in measurements:
+                started = time.perf_counter_ns()
+                response = client.post(endpoint, json=payload)
+                elapsed = (time.perf_counter_ns() - started) / 1_000_000
+
+                assert response.status_code == 200, response.text
+
+                measurements[endpoint].append(elapsed)
+
+        metrics = app.state.service.monitor.snapshot()
+
     records = [
         json.loads(line)
         for line in path.read_text().splitlines()
-        if line.strip()
     ]
 
-    expected = {
-        "timestamp", "request_id", "method",
-        "route", "status", "latency_ms",
+    assert len(records) == 200
+    assert metrics["total_predictions"] == 200
+    assert metrics["total_errors"] == 0
+    assert metrics["rolling_flag_count"] == 100
+
+    required = {
+        "timestamp", "model_version", "endpoint",
+        "prediction", "confidence", "latency_ms", "status",
     }
 
-    if not records:
-        raise RuntimeError("No request logs produced")
-
     for record in records:
-        assert set(record) == expected
+        assert set(record) == required
+        assert record["model_version"]
+        assert 0 <= record["confidence"] <= 1
         assert record["latency_ms"] >= 0
-        assert isinstance(record["status"], int)
+        assert record["status"] == 200
 
-    assert len({
-        record["request_id"] for record in records
-    }) == len(records)
+    combined = []
+    rows = []
 
-    assert "LOG_PRIVACY_SENTINEL" not in path.read_text()
+    for endpoint, values in measurements.items():
+        combined.extend(values)
 
-    assert any(record["status"] == 422 for record in records)
-    assert not any(record["status"] >= 500 for record in records)
+        p50, p95, p99 = np.percentile(values, [50, 95, 99])
+        rows.append((endpoint, len(values), p50, p95, p99))
 
-    return len(records)
+    rows.append(("Combined", 200, *np.percentile(combined, [50, 95, 99])))
+
+    return metrics, rows, records[:20]
 
 
-def group_gap(rows, index):
-    values = [
-        row[index] for row in rows
-        if row[index] is not None
-    ]
+def write_cards(train, test, metrics, groups):
+    common = (
+        f"Training: {len(train):,} orders; test: {len(test):,} orders.\n\n"
+        "Instructor-provided synthetic data. Fixed stratified split, seed 42."
+    )
 
-    return max(values) - min(values) if values else None
+    eta_groups = table(
+        ["City", "Orders", "Actual cancellations", "MAE", "RMSE"],
+        [(r[0], r[1], r[2], r[7], r[8]) for r in groups],
+    )
+
+    cancel_groups = table(
+        ["City", "Orders", "Positives", "Selection", "TPR", "FPR", "Precision"],
+        [r[:7] for r in groups],
+    )
+
+    store(
+        "docs/model_card_eta.md",
+        "# Model card — Delivery-time estimation\n\n"
+        "## Intended use\n\n"
+        "Estimate delivery minutes at order time. Do not treat the estimate "
+        "as a guaranteed delivery promise.\n\n"
+        "## Training data\n\n" + common + "\n\n"
+        "## Overall evaluation\n\n"
+        + table(
+            ["Metric", "Value"],
+            [(k, v) for k, v in metrics.items() if k.startswith(("eta_", "baseline_"))],
+        )
+        + "\n\n## City-level evaluation\n\n" + eta_groups
+        + "\n\n## Limitations and ethical considerations\n\n"
+        "Synthetic data, missing input values and distribution shift limit "
+        "transfer to real deliveries. Monitor systematic city-level errors. "
+        "Do not penalise customers, restaurants or delivery partners using "
+        "this estimate alone. Validate prospectively before deployment."
+    )
+
+    store(
+        "docs/model_card_cancel_risk.md",
+        "# Model card — Cancellation risk\n\n"
+        "## Intended use\n\n"
+        "Prioritise customer confirmation or human assistance. Never "
+        "automatically cancel or restrict an order using this score.\n\n"
+        "## Training data\n\n" + common + "\n\n"
+        "## Overall evaluation\n\n"
+        + table(
+            ["Metric", "Value"],
+            [(k, v) for k, v in metrics.items() if k.startswith("cancel_")],
+        )
+        + "\n\n## City-level evaluation\n\n" + cancel_groups
+        + "\n\n## Limitations and ethical considerations\n\n"
+        "The score is not a calibrated customer-outcome probability. "
+        "Group statistics are uncertain because cancellations are rare. "
+        "Inspect disparate interventions, preserve human review and measure "
+        "operational costs before using the model for real customers."
+    )
 
 
 def main():
-    stamp = datetime.now(timezone.utc).strftime(
-        "%Y%m%d_%H%M%S_%f"
-    )
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+    directory = ROOT / "logs/partE" / stamp
+    directory.mkdir(parents=True)
 
-    run_directory = OUT / stamp
-    run_directory.mkdir()
-
-    request_log = run_directory / "requests.jsonl"
-
-    print("\nData and model acceptance")
+    print("Release gate execution")
+    gate_log = gate_execution()
 
     train, test = partitions()
 
-    gates, metrics, eta, risk = release_gates(
-        train, test
-    )
+    data, metrics, eta, risk, flags = evaluate()
 
-    for row in gates:
-        print(" | ".join(map(str, row)))
+    print("Statistical drift")
+    drift, previous_rain, target_rain = evaluate_drift(train, test)
 
-    print("\nStatistical distribution checks")
+    print("Fairness and oversight")
+    groups, disparities = fairness(test, eta, flags)
+    bands, low, high = oversight(test, risk)
 
-    drift = drift_report(train, test)
+    print("200-request prediction benchmark")
+    monitoring, latency, samples = benchmark(test, directory)
 
-    fairness = fairness_report(
-        test, eta, risk, metrics["frozen_threshold"]
-    )
+    privacy_rows = privacy()
 
-    print("\nRun in-process ASGI acceptance")
+    write_cards(train, test, metrics, groups)
 
-    from fastapi.testclient import TestClient
-    from app import main as serving
-
-    serving.LOG_PATH = request_log
-
-    checks = runpy.run_path(
-        "tests/api_checks.py"
-    )
-
-    started = time.perf_counter()
-
-    with TestClient(
-        serving.app,
-        raise_server_exceptions=True,
-    ) as client:
-
-        health = client.get("/health")
-
-        assert health.status_code == 200, health.text
-        assert health.json()["status"] == "ready"
-
-        startup_seconds = (
-            time.perf_counter() - started
-        )
-
-        print(
-            f"Application ready in "
-            f"{startup_seconds:.2f} seconds"
-        )
-
-        checks["exercise"](client)
-
-        latency = benchmark(
-            client,
-            checks["cases"](),
-        )
-
-    request_count = validate_request_log(request_log)
-
-    sections = [
-        "# Part E — Serving and responsible AI",
-        "",
-        f"Run date: {datetime.now(timezone.utc).isoformat()}",
-        "",
-        "## 1. API implementation",
-        "",
-        table(
-            ["Endpoint", "Method", "Purpose"],
-            [
-                ("/health", "GET", "Service readiness"),
-                ("/predict/eta", "POST", "Delivery-time prediction"),
-                ("/predict/cancel", "POST", "Cancellation-risk prediction"),
-                ("/recommend", "POST", "Restaurant recommendations"),
-                ("/support/triage", "POST", "Ticket classification"),
-                ("/support/answer", "POST", "Grounded policy answer"),
-            ],
-        ),
-        "",
-        "The saved training pipelines are used directly. "
-        "API results were compared with predictions from the saved models.",
-        "",
-        "The rating-panel recommender is fitted on the available "
-        "observed interactions for serving.",
-        "",
-        "## 2. Packaging",
-        "",
-        'Pinned dependencies, a slim Dockerfile and Docker ignore configuration are supplied. Earlier Uvicorn logs confirm model loading and application startup; the server then received SIGTERM before HTTP readiness was verified. API acceptance was therefore executed using the in-process ASGI test client. Docker image execution was not performed.',
-        "",
-        "## 3. Release gates",
-        "",
-        table(["Gate", "Result", "Evidence"], gates),
-        "",
-        table(
-            ["Metric", "Measured value"],
-            metrics.items(),
-        ),
-        "",
-        "The threshold and model choices remain frozen. "
-        "The test partition is used to verify the existing release, "
-        "not to tune a replacement.",
-        "",
-        "## 4. Logging and latency",
-        "",
-        f"Service startup: {startup_seconds:.3f} seconds.",
-        f"Validated structured request logs: {request_count}.",
-        "",
-        table(
-            [
-                "Endpoint", "Requests",
-                "P50 ms", "P95 ms", "P99 ms",
-                "Sequential requests/sec",
-            ],
-            latency,
-        ),
-        "",
-        'Measurements use sequential in-process ASGI requests after warm-up. They include application execution but exclude real network transport and are not production load-test results. Support endpoints use five measured requests; their tail percentiles have substantial sampling uncertainty.',
-        "",
-        "## 5. Distribution drift",
-        "",
-        "KS significance uses a Bonferroni-adjusted level of 0.05/4 "
-        "within each comparison. PSI uses reference-derived quantile "
-        "bins and a 0.5 pseudocount. PSI >= 0.10 triggers review.",
-        "",
-        table(
-            [
-                "Comparison", "Feature", "KS statistic",
-                "p-value", "PSI", "Status",
-            ],
-            drift,
-        ),
-        "",
-        "The shifted test copy adds five kilometres, ten preparation "
-        "minutes and increases order value by 50%. Original data is unchanged.",
-        "",
-        "## 6. Fairness and responsible AI",
-        "",
-        table(
-            [
-                "City", "Orders", "Actual cancellations",
-                "ETA MAE", "ETA signed error",
-                "TPR", "FPR", "TPR 95% CI lower",
-                "TPR 95% CI upper",
-            ],
-            fairness,
-        ),
-        "",
-        f"City MAE gap: {format_value(group_gap(fairness, 3))} minutes.",
-        f"City TPR gap: {format_value(group_gap(fairness, 5))}.",
-        f"City FPR gap: {format_value(group_gap(fairness, 6))}.",
-        "",
-        "TPR and FPR disparities of 0.10 or more should trigger "
-        "group-level investigation. Signed error identifies systematic "
-        "ETA overprediction or underprediction. These are review criteria, "
-        "not proof of fairness or grounds for changing the frozen model.",
-        "",
-        "A five-percentage-point band around the saved cancellation "
-        "threshold triggers manual review. Elevated risk receives "
-        "additional review; the service does not cancel orders automatically.",
-        "",
-        "### Privacy controls",
-        "",
-        table(
-            ["Data", "Handling"],
-            [
-                ("Order and customer identifiers", "Not recorded in request logs"),
-                ("Ticket and question text", "Not recorded in request logs"),
-                ("Model outputs", "Not recorded in request logs"),
-                ("Request identifier", "Randomly generated"),
-                ("Latency and status", "Recorded for operational analysis"),
-                ("Authentication", "Required before external deployment"),
-            ],
-        ),
-        "",
-        "Model cards: `docs/partE_model_cards.md`.",
-        "",
-        "## 7. Reproduction",
-        "",
-        "Run from the repository root:",
-        "",
-        "    PYTHONPATH=. python scripts/partE_serving_and_responsible_ai.py",
-        "",
-        "    PYTHONPATH=. python tests/api_checks.py",
-        "",
-        "Full fresh-clone training reproduction remains part of "
-        "the final project audit.",
-        "",
+    endpoints = [
+        ("GET", "/", "Welcome"),
+        ("GET", "/health", '{"status": "ok"}'),
+        ("GET", "/info", "Model names, versions and features"),
+        ("POST", "/predict/eta", "Delivery minutes and model version"),
+        ("POST", "/predict/cancel-risk", "Probability, flag, threshold and version"),
+        ("POST", "/support/ask", "Grounded answer and guardrail decisions"),
     ]
 
-    report = Path(
-        "reports/partE_serving_and_responsible_ai.md"
+    report = [
+        "# Part E — Serving and responsible AI",
+        "## 1. API",
+        table(["Method", "Endpoint", "Contract"], endpoints),
+        "The trained pipelines call the original build_features transformer "
+        "with frozen training frequencies. Recommendations and ticket triage "
+        "remain additional service interfaces.",
+        "Independent API assertions: `PYTHONPATH=. python tests/api_checks.py`.",
+        "## 2. Packaging",
+        "Pinned dependencies, CPU PyTorch, slim Python image and ignored "
+        "runtime artifacts. Network and container evidence is recorded in "
+        "docs/verification_log.md.",
+        "## 3. Release gates",
+        table(["Metric", "Value"], metrics.items()),
+        "The data gate verifies the exact 20 engineered inputs, finite "
+        "imputed values, binary target, non-constant features and minority "
+        "share. The 5% minimum is configurable because naturally rarer "
+        "events may require a lower threshold and different validation.",
+        "The positive and deliberately failing executions are recorded in "
+        "the verification log. No held-out data was used to retune the models.",
+        "## 4. Monitoring",
+        table(
+            ["Endpoint", "Requests", "P50 ms", "P95 ms", "P99 ms"],
+            latency,
+        ),
+        table(["Monitoring metric", "Value"], monitoring.items()),
+        "The benchmark contains 200 sequential in-process TestClient "
+        "prediction requests, not external network or production load. "
+        "P99 captures slow requests that an average can hide.",
+        "ETA confidence is an empirical validation RMSE-derived lower-bound "
+        "proxy for the fraction of errors within ten minutes; it is not an "
+        "individual confidence interval. Cancellation confidence is the "
+        "uncalibrated score of the selected class.",
+        "## 5. Distribution drift",
+        table(
+            ["Comparison", "Input", "Bins", "KS", "p-value", "PSI", "Status"],
+            drift,
+        ),
+        f"Heavy-rain rows: {previous_rain} before shift, "
+        f"{target_rain} after shift, out of {len(test)} rows.",
+        "Reference data is the raw training partition. Missing numeric values "
+        "are excluded. Duplicate quantile edges are removed. Empty-bin shares "
+        "receive 1e-4 smoothing and are renormalised.",
+        "Weather counts:",
+        table(
+            ["Category", "Training", "Original test"],
+            [
+                (key, int(weather_counts(train)[key]), int(weather_counts(test)[key]))
+                for key in ("clear", "rain", "heavy_rain", "missing")
+            ],
+        ),
+        "Investigate significant PSI above 0.2 and repeated monitoring-range "
+        "changes before initiating retraining. Retrain only after validation "
+        "on newly collected data and repeat every release gate.",
+        "## 6. Responsible AI",
+        "### City fairness",
+        table(
+            ["City", "Orders", "Positives", "Selection", "TPR", "FPR",
+             "Precision", "ETA MAE", "ETA RMSE"],
+            groups,
+        ),
+        table(["Measure", "Value"], disparities.items()),
+        "A minimum-to-maximum selection ratio below 0.80 triggers review. "
+        "Small positive counts make individual city estimates uncertain. "
+        "A mitigation is to audit interventions and test recalibration on "
+        "new validation data; improved parity may change detection and cost.",
+        "### Privacy classification",
+        table(["Generated file", "Field", "Classification", "Reason"], privacy_rows),
+        "Pseudonymisation replaces identifiers with reversible or linkable "
+        "surrogates. Anonymisation removes reasonable means of identifying "
+        "individuals. Prediction logs store neither raw identifiers nor text.",
+        "### Human oversight",
+        f"Confirmation threshold: {low:.2f}. Human-call threshold: {high:.2f}.",
+        table(
+            ["Action", "Test orders", "Actual cancellations",
+             "Orders per 1000", "Cost implication"],
+            bands,
+        ),
+        "Both boundaries derive from the frozen Part B training OOF cost "
+        "sweep. The higher boundary requires at least 30% OOF precision "
+        "and selects the lowest recorded cost among eligible thresholds. "
+        "The 30% rule is a documented operational assumption.",
+        "The original loss assigns INR 120 to false negatives and INR 15 "
+        "to false positives. Intervention efficacy and staff/message costs "
+        "are not observed, so net intervention savings are not claimed.",
+        "### Model documentation",
+        "`docs/model_card_eta.md` and `docs/model_card_cancel_risk.md`.",
+        "## 7. Reproduction",
+        "`PYTHONPATH=. python scripts/partE_serving_and_responsible_ai.py`.",
+    ]
+
+    store(
+        "reports/partE_serving_and_responsible_ai.md",
+        "\n\n".join(report),
     )
 
-    report.write_text(
-        "\n".join(sections),
-        encoding="utf-8",
-    )
-
-    evidence = {"transport": "in-process ASGI TestClient",
-        "gates": gates,
-        "model_metrics": metrics,
+    evidence = {
+        "data": data,
+        "metrics": metrics,
         "drift": drift,
-        "fairness": fairness,
+        "fairness": groups,
+        "disparities": disparities,
+        "oversight": bands,
+        "monitoring": monitoring,
         "latency": latency,
-        "startup_seconds": startup_seconds,
-        "request_count": request_count,
     }
 
-    (run_directory / "acceptance.json").write_text(
-        json.dumps(
-            evidence, indent=2, allow_nan=False
-        ) + "\n"
+    (directory / "acceptance.json").write_text(
+        json.dumps(evidence, indent=2, allow_nan=False) + "\n"
     )
 
-    print("\nPART E AUTOMATED ACCEPTANCE PASSED")
-    print("Report:", report)
-    print("Runtime evidence:", run_directory)
+    verification = (
+        "## Part E exact assessment acceptance\n\n"
+        "### Passing and deliberately failing release gates\n\n"
+        "```text\n" + gate_log + "\n```\n\n"
+        "### Prediction monitoring\n\n"
+        + table(["Metric", "Value"], monitoring.items())
+        + "\n\n"
+        + table(["Endpoint", "Requests", "P50 ms", "P95 ms", "P99 ms"], latency)
+        + "\n\n### Twenty actual prediction log records\n\n"
+        "```json\n"
+        + "\n".join(json.dumps(r, allow_nan=False) for r in samples)
+        + "\n```\n"
+    )
+
+    (directory / "verification.md").write_text(verification)
+
+    print("PART E EXACT ASSESSMENT ACCEPTANCE PASSED")
+    print("Evidence:", directory)
 
 
 if __name__ == "__main__":

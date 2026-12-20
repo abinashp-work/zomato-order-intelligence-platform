@@ -90,7 +90,7 @@ Recommendation scores are comparative model outputs, not guarantees
 of customer satisfaction. Segment actions require independent
 business-impact measurement.
 
-## Pre-Part-D consolidation decisions
+## Part C analytical consolidation decisions
 
 | ID | Decision | Reason |
 |---|---|---|
@@ -124,3 +124,24 @@ The small synthetic benchmark is not evidence of production safety.
 ## Part D learned relevance decision
 
 Retain the original dense similarity threshold and injection checks. The learned decision uses six retrieval features and a regularised logistic model fitted on 30 development queries. The 24-question retrospective benchmark is not a held-out estimate of generalisation.
+
+
+## Part E release decisions
+
+| Context | Decision | Consequence |
+| --- | --- | --- |
+| Training-serving consistency | Reuse saved feature-building pipelines | Frozen restaurant frequencies and preprocessing remain unchanged |
+| Rare cancellation outcomes | Validate average precision against prevalence | Accuracy alone cannot establish an acceptable release |
+| Operational data shifts | Monitor raw inputs using KS and reference-bin PSI | Detect changes before considering retraining |
+| Customer privacy | Omit identifiers and free-text requests from prediction logs | Reduced disclosure risk, but reduced case-level traceability |
+| Human intervention | Use confirmation and call bands derived from the training cost sweep | Human decisions remain separate from automated predictions |
+
+## Operational risk register
+
+| Risk | Control | Remaining limitation |
+| --- | --- | --- |
+| Incorrect ETA | Positive-output gate and city residual monitoring | Synthetic validation does not establish delivery guarantees |
+| Missed cancellation | Cost-based threshold and human oversight | Real intervention outcomes are unmeasured |
+| Unsupported support answer | Retrieval threshold and input/output guards | Two retrospective false refusals remain |
+| Customer data exposure | Minimal numerical logging | External deployment requires additional privacy and authentication controls |
+| Distribution shift | Six numeric inputs and categorical weather monitoring | Retraining requires independent validation |

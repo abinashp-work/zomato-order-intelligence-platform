@@ -1,127 +1,181 @@
 # Part E — Serving and responsible AI
 
-Run date: 2026-12-17T18:18:51.934997+00:00
+## 1. API
 
-## 1. API implementation
-
-| Endpoint | Method | Purpose |
+| Method | Endpoint | Contract |
 | --- | --- | --- |
-| /health | GET | Service readiness |
-| /predict/eta | POST | Delivery-time prediction |
-| /predict/cancel | POST | Cancellation-risk prediction |
-| /recommend | POST | Restaurant recommendations |
-| /support/triage | POST | Ticket classification |
-| /support/answer | POST | Grounded policy answer |
+| GET | / | Welcome |
+| GET | /health | {"status": "ok"} |
+| GET | /info | Model names, versions and features |
+| POST | /predict/eta | Delivery minutes and model version |
+| POST | /predict/cancel-risk | Probability, flag, threshold and version |
+| POST | /support/ask | Grounded answer and guardrail decisions |
 
-The saved training pipelines are used directly. API results were compared with predictions from the saved models.
+The trained pipelines call the original build_features transformer with frozen training frequencies. Recommendations and ticket triage remain additional service interfaces.
 
-The rating-panel recommender is fitted on the available observed interactions for serving.
+Independent API assertions: `PYTHONPATH=. python tests/api_checks.py`.
 
 ## 2. Packaging
 
-Pinned dependencies, a slim Dockerfile and Docker ignore configuration are supplied. Earlier Uvicorn logs confirm model loading and application startup; the server then received SIGTERM before HTTP readiness was verified. API acceptance was therefore executed using the in-process ASGI test client. Docker image execution was not performed.
+Pinned dependencies, CPU PyTorch, slim Python image and ignored runtime artifacts. Network and container evidence is recorded in docs/verification_log.md.
 
 ## 3. Release gates
 
-| Gate | Result | Evidence |
-| --- | --- | --- |
-| Data | PASS | Schema, ranges and partition separation |
-| Model | PASS | Artifact and baseline performance checks |
-| Output | PASS | Finite ETA and bounded probabilities |
-| Data | FAIL AS EXPECTED | test: invalid distance_km |
-| Model | FAIL AS EXPECTED | Missing artifact: eta_pipeline.joblib |
-| Output | FAIL AS EXPECTED | Invalid cancellation probability |
-
-| Metric | Measured value |
+| Metric | Value |
 | --- | --- |
-| mean_baseline_mae | 11.361671 |
-| eta_mae | 3.537476 |
-| eta_improvement | 0.688648 |
-| cancellation_prevalence | 0.065635 |
-| cancellation_average_precision | 0.339320 |
-| frozen_threshold | 0.570000 |
+| baseline_rmse | 14.749624 |
+| eta_rmse | 4.920069 |
+| eta_improvement | 0.666428 |
+| eta_mae | 3.536703 |
+| cancel_prevalence | 0.065635 |
+| cancel_average_precision | 0.340059 |
+| cancel_threshold | 0.570000 |
 
-The threshold and model choices remain frozen. The test partition is used to verify the existing release, not to tune a replacement.
+The data gate verifies the exact 20 engineered inputs, finite imputed values, binary target, non-constant features and minority share. The 5% minimum is configurable because naturally rarer events may require a lower threshold and different validation.
 
-## 4. Logging and latency
+The positive and deliberately failing executions are recorded in the verification log. No held-out data was used to retune the models.
 
-Service startup: 16.866 seconds.
-Validated structured request logs: 153.
+## 4. Monitoring
 
-| Endpoint | Requests | P50 ms | P95 ms | P99 ms | Sequential requests/sec |
-| --- | --- | --- | --- | --- | --- |
-| /health | 30 | 2.538604 | 4.230184 | 4.659332 | 353.812183 |
-| /predict/eta | 30 | 16.949355 | 28.028839 | 33.651337 | 54.197291 |
-| /predict/cancel | 30 | 14.461646 | 20.186741 | 25.913582 | 63.402259 |
-| /recommend | 30 | 3.617650 | 4.710868 | 5.752123 | 262.491057 |
-| /support/triage | 5 | 4043.042334 | 4142.240084 | 4145.491814 | 0.249154 |
-| /support/answer | 5 | 5332.925270 | 5534.023245 | 5549.418810 | 0.187266 |
+| Endpoint | Requests | P50 ms | P95 ms | P99 ms |
+| --- | --- | --- | --- | --- |
+| /predict/eta | 100 | 17.946934 | 29.977524 | 35.650484 |
+| /predict/cancel-risk | 100 | 18.243902 | 28.232202 | 44.706703 |
+| Combined | 200 | 18.223225 | 29.393240 | 44.706703 |
 
-Measurements use sequential in-process ASGI requests after warm-up. They include application execution but exclude real network transport and are not production load-test results. Support endpoints use five measured requests; their tail percentiles have substantial sampling uncertainty.
+| Monitoring metric | Value |
+| --- | --- |
+| total_predictions | 200 |
+| total_errors | 0 |
+| last_100_flag_share | 0.210000 |
+| rolling_flag_count | 100 |
+| latency_sample_count | 200 |
+| p50_ms | 15.230918 |
+| p95_ms | 23.280950 |
+| p99_ms | 39.609788 |
+
+The benchmark contains 200 sequential in-process TestClient prediction requests, not external network or production load. P99 captures slow requests that an average can hide.
+
+ETA confidence is an empirical validation RMSE-derived lower-bound proxy for the fraction of errors within ten minutes; it is not an individual confidence interval. Cancellation confidence is the uncalibrated score of the selected class.
 
 ## 5. Distribution drift
 
-KS significance uses a Bonferroni-adjusted level of 0.05/4 within each comparison. PSI uses reference-derived quantile bins and a 0.5 pseudocount. PSI >= 0.10 triggers review.
+| Comparison | Input | Bins | KS | p-value | PSI | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Original test | items | 6 | 0.008048 | 0.999620 | 0.000744 | no drift |
+| Original test | order_value_inr | 10 | 0.013273 | 0.886114 | 0.001676 | no drift |
+| Original test | distance_km | 10 | 0.014177 | 0.847073 | 0.003085 | no drift |
+| Original test | prep_time_min | 10 | 0.014361 | 0.832381 | 0.002971 | no drift |
+| Original test | rider_load | 5 | 0.004769 | 1.000000 | 0.000899 | no drift |
+| Original test | promo_used | 1 | 0.008048 | 0.999620 | 0.000000 | no drift |
+| Original test | weather | 4 | N/A | N/A | 0.000682 | no drift |
+| Shifted test | items | 6 | 0.008048 | 0.999620 | 0.000744 | no drift |
+| Shifted test | order_value_inr | 10 | 0.013273 | 0.886114 | 0.001676 | no drift |
+| Shifted test | distance_km | 10 | 0.617845 | 0.000000 | 4.893891 | significant drift |
+| Shifted test | prep_time_min | 10 | 0.014361 | 0.832381 | 0.002971 | no drift |
+| Shifted test | rider_load | 5 | 0.004769 | 1.000000 | 0.000899 | no drift |
+| Shifted test | promo_used | 1 | 0.008048 | 0.999620 | 0.000000 | no drift |
+| Shifted test | weather | 4 | N/A | N/A | 0.232559 | significant drift |
 
-| Comparison | Feature | KS statistic | p-value | PSI | Status |
-| --- | --- | --- | --- | --- | --- |
-| Original test | distance_km | 0.013796 | 0.856596 | 0.003272 | STABLE |
-| Original test | prep_time_min | 0.013796 | 0.856596 | 0.003779 | STABLE |
-| Original test | rider_load | 0.005957 | 1.000000 | 0.001067 | STABLE |
-| Original test | order_value_inr | 0.013273 | 0.886114 | 0.001670 | STABLE |
-| Deliberately shifted | distance_km | 0.740803 | 0.000000 | 5.491079 | REVIEW |
-| Deliberately shifted | prep_time_min | 0.602634 | 0.000000 | 2.913430 | REVIEW |
-| Deliberately shifted | rider_load | 0.005957 | 1.000000 | 0.001067 | STABLE |
-| Deliberately shifted | order_value_inr | 0.249268 | 0.000000 | 0.432668 | REVIEW |
+Heavy-rain rows: 184 before shift, 598 after shift, out of 2392 rows.
 
-The shifted test copy adds five kilometres, ten preparation minutes and increases order value by 50%. Original data is unchanged.
+Reference data is the raw training partition. Missing numeric values are excluded. Duplicate quantile edges are removed. Empty-bin shares receive 1e-4 smoothing and are renormalised.
 
-## 6. Fairness and responsible AI
+Weather counts:
 
-| City | Orders | Actual cancellations | ETA MAE | ETA signed error | TPR | FPR | TPR 95% CI lower | TPR 95% CI upper |
+| Category | Training | Original test |
+| --- | --- | --- |
+| clear | 6566 | 1670 |
+| rain | 2053 | 492 |
+| heavy_rain | 756 | 184 |
+| missing | 193 | 46 |
+
+Investigate significant PSI above 0.2 and repeated monitoring-range changes before initiating retraining. Retrain only after validation on newly collected data and repeat every release gate.
+
+## 6. Responsible AI
+
+### City fairness
+
+| City | Orders | Positives | Selection | TPR | FPR | Precision | ETA MAE | ETA RMSE |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bengaluru | 518 | 33 | 3.477834 | -0.036059 | 0.575758 | 0.158763 | 0.408073 | 0.727644 |
-| Delhi | 450 | 25 | 3.370219 | -0.142687 | 0.600000 | 0.138824 | 0.407395 | 0.765967 |
-| Hyderabad | 426 | 29 | 3.421543 | 0.077540 | 0.655172 | 0.141058 | 0.473451 | 0.800593 |
-| Mumbai | 525 | 29 | 3.559048 | -0.015921 | 0.689655 | 0.197581 | 0.507699 | 0.827244 |
-| Pune | 473 | 41 | 3.842389 | 0.344274 | 0.609756 | 0.148148 | 0.457269 | 0.743439 |
+| Bengaluru | 518 | 33 | 0.185328 | 0.575758 | 0.158763 | 0.197917 | 3.477388 | 4.628102 |
+| Delhi | 450 | 25 | 0.164444 | 0.600000 | 0.138824 | 0.202703 | 3.370219 | 4.740012 |
+| Hyderabad | 426 | 29 | 0.176056 | 0.655172 | 0.141058 | 0.253333 | 3.420457 | 4.934164 |
+| Mumbai | 525 | 29 | 0.224762 | 0.689655 | 0.197581 | 0.169492 | 3.557727 | 4.821524 |
+| Pune | 473 | 41 | 0.188161 | 0.609756 | 0.148148 | 0.280899 | 3.841411 | 5.463996 |
 
-City MAE gap: 0.472170 minutes.
-City TPR gap: 0.113898.
-City FPR gap: 0.058757.
-
-TPR and FPR disparities of 0.10 or more should trigger group-level investigation. Signed error identifies systematic ETA overprediction or underprediction. These are review criteria, not proof of fairness or grounds for changing the frozen model.
-
-A five-percentage-point band around the saved cancellation threshold triggers manual review. Elevated risk receives additional review; the service does not cancel orders automatically.
-
-### Privacy controls
-
-| Data | Handling |
+| Measure | Value |
 | --- | --- |
-| Order and customer identifiers | Not recorded in request logs |
-| Ticket and question text | Not recorded in request logs |
-| Model outputs | Not recorded in request logs |
-| Request identifier | Randomly generated |
-| Latency and status | Recorded for operational analysis |
-| Authentication | Required before external deployment |
+| demographic_parity_difference | 0.060317 |
+| equal_opportunity_difference | 0.113898 |
+| minimum_to_maximum_selection_ratio | 0.731638 |
+| selection_ratio_review | True |
 
-Model cards: `docs/partE_model_cards.md`.
+A minimum-to-maximum selection ratio below 0.80 triggers review. Small positive counts make individual city estimates uncertain. A mitigation is to audit interventions and test recalibration on new validation data; improved parity may change detection and cost.
+
+### Privacy classification
+
+| Generated file | Field | Classification | Reason |
+| --- | --- | --- | --- |
+| restaurants.csv | restaurant_id | Direct identifier | Entity-level identifier; omit from logs |
+| restaurants.csv | cuisine | Non-identifying | Synthetic attribute or operational information |
+| restaurants.csv | rating | Non-identifying | Synthetic attribute or operational information |
+| restaurants.csv | avg_prep_min | Non-identifying | Synthetic attribute or operational information |
+| restaurants.csv | price_tier | Non-identifying | Synthetic attribute or operational information |
+| customers.csv | customer_id | Direct identifier | Entity-level identifier; omit from logs |
+| customers.csv | city | Quasi-identifier | May reveal identity or behaviour in combination |
+| customers.csv | monthly_orders | Quasi-identifier | May reveal identity or behaviour in combination |
+| customers.csv | avg_order_value_inr | Quasi-identifier | May reveal identity or behaviour in combination |
+| customers.csv | promo_share | Quasi-identifier | May reveal identity or behaviour in combination |
+| customers.csv | late_night_share | Quasi-identifier | May reveal identity or behaviour in combination |
+| orders.csv | order_id | Direct identifier | Entity-level identifier; omit from logs |
+| orders.csv | customer_id | Direct identifier | Entity-level identifier; omit from logs |
+| orders.csv | restaurant_id | Direct identifier | Entity-level identifier; omit from logs |
+| orders.csv | order_ts | Quasi-identifier | May reveal identity or behaviour in combination |
+| orders.csv | city | Quasi-identifier | May reveal identity or behaviour in combination |
+| orders.csv | items | Non-identifying | Synthetic attribute or operational information |
+| orders.csv | order_value_inr | Quasi-identifier | May reveal identity or behaviour in combination |
+| orders.csv | distance_km | Quasi-identifier | May reveal identity or behaviour in combination |
+| orders.csv | prep_time_min | Non-identifying | Synthetic attribute or operational information |
+| orders.csv | rider_load | Non-identifying | Synthetic attribute or operational information |
+| orders.csv | weather | Non-identifying | Synthetic attribute or operational information |
+| orders.csv | payment_mode | Quasi-identifier | May reveal identity or behaviour in combination |
+| orders.csv | promo_used | Non-identifying | Synthetic attribute or operational information |
+| orders.csv | delivery_time_min | Non-identifying | Synthetic attribute or operational information |
+| orders.csv | cancelled | Non-identifying | Synthetic attribute or operational information |
+| orders.csv | refund_issued | Non-identifying | Synthetic attribute or operational information |
+| anomaly_truth.csv | order_id | Direct identifier | Entity-level identifier; omit from logs |
+| interactions.csv | user_id | Direct identifier | Entity-level identifier; omit from logs |
+| interactions.csv | restaurant_id | Direct identifier | Entity-level identifier; omit from logs |
+| interactions.csv | rating | Non-identifying | Synthetic attribute or operational information |
+| tickets.csv | ticket_id | Direct identifier | Entity-level identifier; omit from logs |
+| tickets.csv | text | Quasi-identifier | May reveal identity or behaviour in combination |
+| tickets.csv | category | Non-identifying | Synthetic attribute or operational information |
+| help_center.json | doc_id | Non-identifying | Synthetic attribute or operational information |
+| help_center.json | text | Quasi-identifier | May reveal identity or behaviour in combination |
+| golden_set.json | expected_doc_id | Non-identifying | Synthetic attribute or operational information |
+| golden_set.json | question | Quasi-identifier | May reveal identity or behaviour in combination |
+
+Pseudonymisation replaces identifiers with reversible or linkable surrogates. Anonymisation removes reasonable means of identifying individuals. Prediction logs store neither raw identifiers nor text.
+
+### Human oversight
+
+Confirmation threshold: 0.57. Human-call threshold: 0.73.
+
+| Action | Test orders | Actual cancellations | Orders per 1000 | Cost implication |
+| --- | --- | --- | --- | --- |
+| No action | 1940 | 59 | 811.036789 | No intervention |
+| Proactive confirmation | 255 | 35 | 106.605351 | Message and confirmation costs require measurement |
+| Human support call | 197 | 63 | 82.357860 | Staff time and customer impact require measurement |
+
+Both boundaries derive from the frozen Part B training OOF cost sweep. The higher boundary requires at least 30% OOF precision and selects the lowest recorded cost among eligible thresholds. The 30% rule is a documented operational assumption.
+
+The original loss assigns INR 120 to false negatives and INR 15 to false positives. Intervention efficacy and staff/message costs are not observed, so net intervention savings are not claimed.
+
+### Model documentation
+
+`docs/model_card_eta.md` and `docs/model_card_cancel_risk.md`.
 
 ## 7. Reproduction
 
-Run from the repository root:
-
-    PYTHONPATH=. python scripts/partE_serving_and_responsible_ai.py
-
-    PYTHONPATH=. python tests/api_checks.py
-
-Full fresh-clone training reproduction remains part of the final project audit.
-
-## Network transport acceptance
-
-The six API endpoints were checked over actual HTTP using
-Uvicorn and the built Docker image.
-
-Network acceptance is separate from the in-process latency
-benchmark. In-process percentile measurements do not establish
-network latency or production throughput.
+`PYTHONPATH=. python scripts/partE_serving_and_responsible_ai.py`.

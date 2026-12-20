@@ -2,75 +2,53 @@
 
 ## Offline processing
 
-    generate_data.py
-           |
-    Raw synthetic datasets
-           |
-    Cleaning and fixed partitions
-           |
-    Training-only feature transformations
-           |
-    Fitted ETA and cancellation pipelines
-           |
-    Saved models and frozen threshold
+    Instructor-provided synthetic generator
+                     |
+    Cleaning, audit and fixed stratified partitions
+                     |
+    Training-only statistics and feature construction
+                     |
+    ETA pipeline | Cancellation pipeline | Neural challenger
+                     |
+    Frozen model artifacts and decision threshold
 
-The neural checkpoint is retained for comparative evaluation.
-
-Customer segmentation, anomaly evaluation and restaurant
-recommendation use their corresponding source datasets.
-Recommendation-panel user IDs are separate from customer IDs.
+Customer segmentation, anomaly investigation and item-based
+recommendation consume the verified analytical datasets.
 
 ## Online processing
 
-    Request validation
+    Validated FastAPI request
+               |
+    Saved build_features transformer
+               |
+    Frozen training frequencies and fitted preprocessing
+               |
+    ETA or cancellation estimator
+               |
+    Prediction validation and human-oversight band
+               |
+    Response and privacy-minimised numerical log
+
+## Support
+
+    Customer question
            |
-    app/main.py
+    Input and content checks
            |
-    +------+-----------+----------------+
-    |                  |                |
-    Predictive models  Recommender      Support assistant
-    |                  |                |
-    +------+-----------+----------------+
+    Cosine, BM25, fusion and re-ranking
            |
-    Response and operational metadata
-
-Predictive requests reuse the fitted preprocessing pipelines.
-The cancellation threshold is loaded from its saved artifact.
-
-## Support decision
-
-    Question
-       |
-    Content policy and injection checks
-       |
-    Retrieval and original similarity gate
-       |
-    Query expansion and ranking
-       |
-    Learned answerability decision
-       |
-    Grounded response or refusal
-       |
-    Output sanitisation
-
-The committed policy corpus remains the source of supported answers.
-The service does not execute refunds or account changes.
+    Similarity and learned answerability decisions
+           |
+    Grounded generation or policy-text fallback
+           |
+    Output sanitisation and source attribution
 
 ## Operational controls
 
-| Area | Implementation |
-| --- | --- |
-| Data integrity | Schema, ranges and partition checks |
-| Model integrity | Saved artifacts and baseline comparison |
-| Output validity | Finite ETA and bounded probabilities |
-| Logging | Request ID, route, method, status and latency |
-| Privacy | No raw customer identifiers or ticket text in logs |
-| Drift | KS test and PSI |
-| Fairness | City ETA errors, TPR, FPR and confidence intervals |
-| Oversight | Review bands around the cancellation threshold |
+Data, model and output gates protect release acceptance.
+Process-local monitoring records prediction volume, errors,
+rolling cancellation flags and latency percentiles.
+Raw input distributions and city-level outcomes support
+distribution and responsible-AI evaluation.
 
-The API does not automatically cancel orders. Human review is
-required for uncertain and elevated-risk decisions.
-
-All six routes passed ASGI acceptance. Network readiness and
-container execution remain separate verification tasks.
+The academic system is not an externally deployed production service.

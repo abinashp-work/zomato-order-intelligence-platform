@@ -565,3 +565,179 @@ at checkpoint `a73c3409bde0998fd9ddad588031628ca38141cd`.
 
 No predictive retraining, test-set tuning or replacement of
 author-entered human grades was performed during consolidation.
+
+
+# Final exact assessment review
+
+Recorded: 2026-12-20T20:35:05.931557+05:30
+
+## Part E exact assessment acceptance
+
+### Passing and deliberately failing release gates
+
+```text
+$ PYTHONPATH=. python -m mlops.pipeline_gates
+[PASS] Data-quality gate {"minority_share": 0.06542642140468227, "feature_counts": {"eta": {"engineered_features": 20, "estimator_features": 32}, "cancel": {"engineered_features": 20, "estimator_features": 38}}}
+[PASS] Model gate {"baseline_rmse": 14.749624085190185, "eta_rmse": 4.920068737201279, "eta_improvement": 0.666427516472001, "eta_mae": 3.536703125771244, "cancel_prevalence": 0.06563545150501672, "cancel_average_precision": 0.3400593498495758, "cancel_threshold": 0.57}
+[PASS] Output gate
+ALL RELEASE GATES PASSED
+Exit status: 0
+
+$ PYTHONPATH=. python -m mlops.pipeline_gates --deliberate-failure
+[FAIL] Release gate: eta: constant features: ['items']
+Exit status: 1
+```
+
+### Prediction monitoring
+
+| Metric | Value |
+| --- | --- |
+| total_predictions | 200 |
+| total_errors | 0 |
+| last_100_flag_share | 0.210000 |
+| rolling_flag_count | 100 |
+| latency_sample_count | 200 |
+| p50_ms | 15.230918 |
+| p95_ms | 23.280950 |
+| p99_ms | 39.609788 |
+
+| Endpoint | Requests | P50 ms | P95 ms | P99 ms |
+| --- | --- | --- | --- | --- |
+| /predict/eta | 100 | 17.946934 | 29.977524 | 35.650484 |
+| /predict/cancel-risk | 100 | 18.243902 | 28.232202 | 44.706703 |
+| Combined | 200 | 18.223225 | 29.393240 | 44.706703 |
+
+### Twenty actual prediction log records
+
+```json
+{"timestamp": "2026-12-20T15:00:58.468132+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 89.42607878868185, "confidence": 0.7712045181184571, "latency_ms": 412.420994, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.775617+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.8482632040977478, "flag": 1}, "confidence": 0.8482632040977478, "latency_ms": 302.815176, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.799973+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 49.47339361121902, "confidence": 0.7712045181184571, "latency_ms": 20.790365, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.826338+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.21578004956245422, "flag": 0}, "confidence": 0.7842199504375458, "latency_ms": 23.22463, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.857095+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 63.80819171341985, "confidence": 0.7712045181184571, "latency_ms": 27.453143, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.877176+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.09156867861747742, "flag": 0}, "confidence": 0.9084313213825226, "latency_ms": 16.878637, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.894455+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 52.86143674867689, "confidence": 0.7712045181184571, "latency_ms": 14.728215, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.916082+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.3052380084991455, "flag": 0}, "confidence": 0.6947619915008545, "latency_ms": 18.665735, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.935549+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 39.7250705245129, "confidence": 0.7712045181184571, "latency_ms": 16.195503, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.958619+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.1855105608701706, "flag": 0}, "confidence": 0.8144894391298294, "latency_ms": 19.402407, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.975819+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 66.35969991007207, "confidence": 0.7712045181184571, "latency_ms": 14.067922, "status": 200}
+{"timestamp": "2026-12-20T15:00:58.993768+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.25680020451545715, "flag": 0}, "confidence": 0.7431997954845428, "latency_ms": 15.195276, "status": 200}
+{"timestamp": "2026-12-20T15:00:59.010746+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 68.30728438237577, "confidence": 0.7712045181184571, "latency_ms": 13.985311, "status": 200}
+{"timestamp": "2026-12-20T15:00:59.028130+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.4021540880203247, "flag": 0}, "confidence": 0.5978459119796753, "latency_ms": 14.549111, "status": 200}
+{"timestamp": "2026-12-20T15:00:59.050205+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 44.28374090914723, "confidence": 0.7712045181184571, "latency_ms": 18.939994, "status": 200}
+{"timestamp": "2026-12-20T15:00:59.075170+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.6161218285560608, "flag": 1}, "confidence": 0.6161218285560608, "latency_ms": 16.354219, "status": 200}
+{"timestamp": "2026-12-20T15:00:59.092076+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 65.57476046169808, "confidence": 0.7712045181184571, "latency_ms": 13.837806, "status": 200}
+{"timestamp": "2026-12-20T15:00:59.109458+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.317326158285141, "flag": 0}, "confidence": 0.682673841714859, "latency_ms": 14.507002, "status": 200}
+{"timestamp": "2026-12-20T15:00:59.128186+00:00", "model_version": "b06e45f7dcb8", "endpoint": "/predict/eta", "prediction": 62.31128330775341, "confidence": 0.7712045181184571, "latency_ms": 15.671352, "status": 200}
+{"timestamp": "2026-12-20T15:00:59.149473+00:00", "model_version": "3728f46b610a", "endpoint": "/predict/cancel-risk", "prediction": {"probability": 0.6094450950622559, "flag": 1}, "confidence": 0.6094450950622559, "latency_ms": 18.165552, "status": 200}
+```
+
+
+## Standalone API assertions
+
+```text
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights:  69%|██████▉   | 71/103 [00:00<00:00, 488.83it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 633.12it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights:  73%|███████▎  | 77/105 [00:00<00:00, 495.63it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 584.93it/s]
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/290 [00:02<12:43,  2.64s/it]
+Loading weights:  33%|███▎      | 95/290 [00:02<00:04, 48.19it/s]
+Loading weights:  49%|████▉     | 143/290 [00:03<00:02, 57.82it/s]
+Loading weights:  60%|█████▉    | 173/290 [00:03<00:01, 60.40it/s]
+Loading weights:  67%|██████▋   | 194/290 [00:03<00:01, 69.63it/s]
+Loading weights:  73%|███████▎  | 213/290 [00:04<00:01, 69.35it/s]
+Loading weights:  79%|███████▊  | 228/290 [00:04<00:00, 72.40it/s]
+Loading weights:  83%|████████▎ | 241/290 [00:04<00:00, 75.55it/s]
+Loading weights:  87%|████████▋ | 253/290 [00:04<00:00, 69.49it/s]
+Loading weights:  91%|█████████ | 263/290 [00:04<00:00, 66.88it/s]
+Loading weights:  94%|█████████▍| 272/290 [00:05<00:00, 55.76it/s]
+Loading weights:  96%|█████████▌| 279/290 [00:05<00:00, 53.19it/s]
+Loading weights: 100%|██████████| 290/290 [00:05<00:00, 53.28it/s]
+[PASS] Welcome, exact health response and model information
+[PASS] Five complete orders agree with offline pipelines within 1e-9
+[PASS] Recommendation consistency
+[PASS] Ticket classification contract
+[PASS] Grounded answer, refusal and injection checks
+[PASS] items=0 returns HTTP 422; invalid inputs and leakage rejected
+ALL API CHECKS PASSED
+
+Exit status: 0
+
+```
+
+## Uvicorn HTTP verification
+
+```text
+GET /health: {'status': 'ok'}
+[PASS] HTTP readiness: uvicorn
+[PASS] Welcome, exact health response and model information
+[PASS] Five complete orders agree with offline pipelines within 1e-9
+[PASS] Recommendation consistency
+[PASS] Ticket classification contract
+[PASS] Grounded answer, refusal and injection checks
+[PASS] items=0 returns HTTP 422; invalid inputs and leakage rejected
+ALL API CHECKS PASSED
+{
+  "transport": "uvicorn",
+  "successful_endpoints": [
+    "/",
+    "/health",
+    "/info",
+    "/predict/cancel-risk",
+    "/predict/eta",
+    "/recommend",
+    "/support/ask",
+    "/support/triage"
+  ],
+  "status": "passed"
+}
+
+Exit status: 0
+
+```
+
+## Container verification
+
+Docker image built and HTTP acceptance passed.
+
+```text
+GET /health: {'status': 'ok'}
+[PASS] HTTP readiness: docker
+[PASS] Welcome, exact health response and model information
+[PASS] Five complete orders agree with offline pipelines within 1e-9
+[PASS] Recommendation consistency
+[PASS] Ticket classification contract
+[PASS] Grounded answer, refusal and injection checks
+[PASS] items=0 returns HTTP 422; invalid inputs and leakage rejected
+ALL API CHECKS PASSED
+{
+  "transport": "docker",
+  "successful_endpoints": [
+    "/",
+    "/health",
+    "/info",
+    "/predict/cancel-risk",
+    "/predict/eta",
+    "/recommend",
+    "/support/ask",
+    "/support/triage"
+  ],
+  "status": "passed"
+}
+
+Exit status: 0
+
+```
+
+Container build command:
+
+    docker build -t order-intelligence-gh20:20261220_202203 .
+
+Container execution is performed by `scripts/partE_verify_transport.py docker`, which starts and removes the temporary API container.

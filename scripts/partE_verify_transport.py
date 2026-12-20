@@ -1,4 +1,3 @@
-
 import os as _runtime_os
 from pathlib import Path as _RuntimePath
 _release_root = _RuntimePath(__file__).resolve().parents[1]
@@ -26,12 +25,14 @@ evidence = Path(os.environ.get("EVIDENCE", os.environ.get("REPRO_EVIDENCE", str(
 mode = sys.argv[1]
 
 required = {
+    "/",
+    "/info",
     "/health",
     "/predict/eta",
-    "/predict/cancel",
+    "/predict/cancel-risk",
     "/recommend",
     "/support/triage",
-    "/support/answer",
+    "/support/ask",
 }
 
 with socket.socket() as listener:
@@ -121,7 +122,8 @@ try:
             try:
                 response = client.get("/health")
 
-                if response.is_success:
+                if response.is_success and response.json() == {"status": "ok"}:
+                    print("GET /health:", response.json())
                     break
 
             except httpx.HTTPError:

@@ -7,8 +7,7 @@ customer intelligence and policy-grounded customer support.
 
 **Project reference:** CAPSTONE-01
 
-**Status:** Parts A-E implemented. Final independent reproduction,
-deployment verification and submission audit remain pending.
+**Status:** Parts A-E implemented. Analytical reproduction and final serving acceptance completed.
 
 This academic project uses instructor-provided synthetic data.
 It is independent of Zomato and is not a production service.
@@ -229,142 +228,34 @@ The golden-question evaluation is retrospective. Two supported
 questions were incorrectly refused. Independent generalisation
 has not been established.
 
+
+
 ## Part E — Serving and responsible AI
 
 | Method | Endpoint |
 | --- | --- |
+| GET | / |
 | GET | /health |
+| GET | /info |
 | POST | /predict/eta |
-| POST | /predict/cancel |
-| POST | /recommend |
-| POST | /support/triage |
-| POST | /support/answer |
+| POST | /predict/cancel-risk |
+| POST | /support/ask |
 
-The six interfaces passed in-process ASGI acceptance.
+Restaurant recommendations and ticket classification are additional
+interfaces at `/recommend` and `/support/triage`.
 
-| Metric | Part E replay |
-| --- | ---: |
-| Baseline ETA MAE | 11.361671 minutes |
-| ETA MAE | 3.537476 minutes |
-| ETA improvement | 68.8648% |
-| Cancellation average precision | 0.339320 |
-| Cancellation threshold | 0.57 |
-| Regression tests | 54 passed |
-| Validated request logs | 153 |
-| Protected analytical artifacts | 47/47 |
+The release gate uses RMSE reduction, cancellation average precision
+relative to prevalence, finite imputed features and valid outputs.
+Monitoring includes two counters, a rolling cancellation-flag gauge
+and latency percentiles from 200 prediction requests.
 
-The original Part B metrics and the Part E replay are reported
-separately. Small numerical differences require final reproduction
-reconciliation.
+The Part E report contains numeric and categorical drift, city-level
+fairness, field-level privacy classification and cost-based human
+oversight. Individual model cards are available in `docs/`.
 
-### Latency
+## Environment setup
 
-| Endpoint | P50 ms | P95 ms | P99 ms |
-| --- | ---: | ---: | ---: |
-| /health | 2.54 | 4.23 | 4.66 |
-| /predict/eta | 16.95 | 28.03 | 33.65 |
-| /predict/cancel | 14.46 | 20.19 | 25.91 |
-| /recommend | 3.62 | 4.71 | 5.75 |
-| /support/triage | 4043.04 | 4142.24 | 4145.49 |
-| /support/answer | 5332.93 | 5534.02 | 5549.42 |
-
-These measurements exclude network transport. The support
-endpoints have only five measured requests each.
-
-The data, model and output gates passed, and three deliberately
-invalid cases were detected. KS and PSI identified deliberate
-distribution shifts. Fairness results and human-oversight
-requirements are recorded in the Part E report.
-
-Model cards: docs/partE_model_cards.md.
-
-## 5. Environment setup
-
-The verified environment uses Python 3.12.3 and CPU-only PyTorch.
-
-    python3.12 -m venv .venv
-    source .venv/bin/activate
-
-    torch_pin=$(grep '^torch==' requirements.txt)
-    python -m pip install --index-url https://download.pytorch.org/whl/cpu --no-deps "$torch_pin"
-    python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-    python -m pip check
-
-Configured public support-model files must be available locally
-or downloaded into the model cache during setup.
-
-## 6. Full reproduction
-
-Use a separate fresh checkout because the analytical scripts
-regenerate their corresponding outputs.
-
-    export PYTHONPATH=.
-    export OMP_NUM_THREADS=2
-    export MKL_NUM_THREADS=2
-    export OPENBLAS_NUM_THREADS=2
-
-    python data/generate_data.py
-    python scripts/partA_clean_and_audit.py
-    python scripts/partB_eta.py
-    python scripts/partB_cancel.py
-    python scripts/partB_neural.py
-    python scripts/partC_customer_intelligence.py
-    python scripts/partD_build_index.py
-    python scripts/partD_answerability.py
-    python scripts/partD_support_assistant.py --human-review
-    python -m unittest discover -s tests -p 'test_*.py' -v
-    python tests/api_checks.py
-    python scripts/partE_serving_and_responsible_ai.py
-
-Human assessment must be supplied or confirmed by the author.
-
-The historical review_parts_abc.py script uses its original
-checkpoint-specific dependency contract.
-
-## 7. Runtime
-
-    PYTHONPATH=. python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
-
-In another terminal:
-
-    curl http://127.0.0.1:8000/health
-
-Uvicorn startup was observed, but SIGTERM interrupted network
-verification. In-process API acceptance subsequently passed.
-
-Docker packaging is supplied:
-
-    docker build -t order-intelligence .
-    docker run --rm -p 127.0.0.1:8000:8000 order-intelligence
-
-The Docker build and execution remain unverified.
-
-## 8. Assessment reports
-
-- reports/partA_data_audit.md
-- reports/partB_eta_model.md
-- reports/partB_cancel_risk.md
-- reports/partB_neural_challenger.md
-- reports/partC_customer_intelligence.md
-- reports/partD_support_assistant.md
-- reports/partE_serving_and_responsible_ai.md
-
-Additional documentation includes the model cards, verification
-log, architecture and submission readiness register.
-
-## 9. Remaining verification
-
-- Complete fresh-clone reproduction.
-- Standalone API and network runtime verification.
-- Docker verification or documented permitted fallback.
-- Final security, history and repository visibility inspection.
-
-The existing Git history will be retained without backdating.
-The project is not intended for external production deployment.
-
-## Complete reproduction
-
-Use a separate checkout with Python 3.12 and a CPU environment.
+Use Python 3.12 and a CPU environment.
 
     python -m venv .venv
     source .venv/bin/activate
@@ -376,29 +267,92 @@ Use a separate checkout with Python 3.12 and a CPU environment.
     export MKL_NUM_THREADS=2
     export OPENBLAS_NUM_THREADS=2
 
-    python data/generate_data.py
-    python scripts/partA_clean_and_audit.py
-    python scripts/partB_eta.py
-    python scripts/partB_cancel.py
-    python scripts/partB_neural.py
-    python scripts/partC_customer_intelligence.py
-    python scripts/partD_build_index.py
-    python scripts/partD_answerability.py
-    python scripts/partD_support_assistant.py
-    python scripts/partE_serving_and_responsible_ai.py
-    python -m unittest discover -s tests -p 'test_*.py' -v
-    python tests/api_checks.py
-    python scripts/partE_verify_transport.py uvicorn
+The configured support system uses Qwen2.5-0.5B-Instruct,
+all-MiniLM-L6-v2, a MiniLM cross-encoder and persisted cosine
+Chroma retrieval. Backend modes and pinned revisions are recorded
+in app/support_config.json. The deterministic fallbacks are
+identified explicitly in the evaluation report.
+
+## Complete reproduction
+
+Execute from the repository root in the following order.
+
+| Command | Expected result or evidence |
+| --- | --- |
+| python data/generate_data.py | Original synthetic datasets |
+| python scripts/partA_clean_and_audit.py | Part A acceptance assertions passed |
+| python scripts/partB_eta.py | Stage B1 execution passed |
+| python scripts/partB_cancel.py | Stage B2 execution passed |
+| python scripts/partB_neural.py | Stage B3 execution passed |
+| python scripts/partC_customer_intelligence.py | Part C acceptance assertions passed |
+| python scripts/partD_answerability.py | Reproduced development-only fit |
+| python scripts/partD_build_index.py | Collection count: 18 |
+| python scripts/partD_support_assistant.py --human-review | Support evaluation and author review |
+| python -m unittest discover -s tests -p 'test_*.py' -v | Regression tests pass |
+| python -m mlops.pipeline_gates | ALL RELEASE GATES PASSED |
+| python -m mlops.pipeline_gates --deliberate-failure | Constant-feature rejection; exit status 1 |
+| python scripts/partE_serving_and_responsible_ai.py | PART E EXACT ASSESSMENT ACCEPTANCE PASSED |
+| python tests/api_checks.py | ALL API CHECKS PASSED |
+| python scripts/partE_verify_transport.py uvicorn | HTTP acceptance |
+
+The deliberately failing release gate is a separate negative test,
+not a failure of the valid release.
+
+The human-review step requires actual author grades. Previously
+recorded grades must not be replaced with fabricated assessments.
+
+## Run the service
+
+    python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+Check the health endpoint from another terminal:
+
+    curl http://127.0.0.1:8000/health
+
+Expected response:
+
+    {"status":"ok"}
+
+Container commands:
+
     docker build -t order-intelligence .
+    docker run --rm -p 127.0.0.1:8000:8000 order-intelligence
+
+Verify the container interfaces with:
+
     REPRO_IMAGE=order-intelligence python scripts/partE_verify_transport.py docker
 
-The four required predictive artifacts remain in `models/`.
-The additional support relevance parameters are stored in
-`app/answerability_parameters.json`.
+## Assessment reports
 
-The independent reproduction established numerical agreement
-with the published analytical artifacts. Runtime measurements
-vary with machine load. See `docs/reproduction_report.md`.
-The support benchmark is retrospective and retains two false
-refusals. Existing human grades must not be replaced by
-automatically assigned scores.
+- reports/partA_data_audit.md
+- reports/partB_eta_model.md
+- reports/partB_cancel_risk.md
+- reports/partB_neural_challenger.md
+- reports/partC_customer_intelligence.md
+- reports/partD_support_assistant.md
+- reports/partE_serving_and_responsible_ai.md
+
+## Engineering evidence
+
+- docs/verification_log.md
+- docs/reproduction_report.md
+- docs/system_architecture.md
+- docs/model_card_eta.md
+- docs/model_card_cancel_risk.md
+- docs/decisions.md
+
+## Limitations
+
+The data is synthetic. The support evaluation is retrospective
+and includes two incorrect refusals. The local judge required
+the documented deterministic scoring fallback.
+
+Prediction scores are not guarantees of real customer outcomes.
+The latency benchmark is sequential and in-process.
+Production deployment would require independent evaluation,
+authentication, operational privacy controls and measured
+intervention outcomes.
+
+The genuine commit history is retained without backdating.
+
+Container verification: Docker image built and HTTP acceptance passed.

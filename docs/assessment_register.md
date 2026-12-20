@@ -1,33 +1,26 @@
-# Assessment register
+# Assessment evidence register
 
-| Task | Requirement | Evidence |
-|---|---|---|
-| A1-A8 | Cleaning, audit, split, statistics and hypothesis tests | `reports/partA_data_audit.md` |
-| B1 | ETA models, baseline, search and error analysis | `reports/partB_eta_model.md` |
-| B2 | Cancellation models, cost threshold and SHAP | `reports/partB_cancel_risk.md` |
-| B3 | Neural challenger, parameter count and reload checks | `reports/partB_neural_challenger.md` |
-| C1-C5 | Segmentation, anomalies and recommendation | `reports/partC_customer_intelligence.md` |
-| D1 | Zero-shot and few-shot ticket triage | `reports/partD_support_assistant.md` |
-| D2-D3 | Embeddings, ChromaDB and four retrievers | `scripts/partD_build_index.py` |
-| D4 | Threshold sweep and grounded answers | `reports/partD_support_assistant.md` |
-| D5 | Input and output guardrails | `guardrails/` |
-| D6 | Judge evaluation and author grades | `data/partD_human_scores.json` |
-| E1 | Six API endpoints and contract verification | `tests/api_checks.py` |
-| E2 | Pinned dependencies and container packaging | `Dockerfile` |
-| E3-E4 | Release gates, request logging and latency | `reports/partE_serving_and_responsible_ai.md` |
-| E5-E6 | Drift, fairness, privacy and model cards | `reports/partE_serving_and_responsible_ai.md` |
-| E7 | Repository history and reproduction instructions | `README.md` |
-| Replay | Independent reproduction | `docs/reproduction_report.md` |
-| Transport | Uvicorn and Docker HTTP verification | `scripts/partE_verify_transport.py` |
+| Requirement | Reproduction and evidence |
+| --- | --- |
+| A | scripts/partA_clean_and_audit.py; reports/partA_data_audit.md |
+| B1 | scripts/partB_eta.py; reports/partB_eta_model.md |
+| B2 | scripts/partB_cancel.py; reports/partB_cancel_risk.md |
+| B3 | scripts/partB_neural.py; reports/partB_neural_challenger.md |
+| C | scripts/partC_customer_intelligence.py; reports/partC_customer_intelligence.md |
+| D1-D6 | scripts/partD_support_assistant.py; reports/partD_support_assistant.md |
+| D index | scripts/partD_build_index.py; persisted cosine index |
+| D human review | data/partD_human_scores.json |
+| E1 | app/main.py; tests/api_checks.py |
+| E2 | Dockerfile; requirements.txt; transport verification |
+| E3 | mlops/pipeline_gates.py |
+| E4 | mlops/monitoring.py |
+| E5 | mlops/drift.py |
+| E6 | mlops/governance.py; model cards; decisions |
+| E7 | README.md; genuine Git history |
+| Reproduction | docs/reproduction_report.md |
+| Operational acceptance | docs/verification_log.md |
 
-This register identifies evidence locations and does not
-replace inspection of the individual assessment requirements.
+The marks attached to the assessment are not awarded grades.
 
-## Known limitations
-
-- Two supported questions are falsely refused.
-- Eight author-entered grades average 4.0 out of 5.
-- Independent support generalisation is not established.
-- Production load capacity is not established.
-- The eight-distinct-commit-days requirement is not satisfied.
-- Final public visibility and submission inspection remain pending.
+The eight-distinct-commit-days target is not satisfied by the genuine
+history. No dates or prior commits have been fabricated.

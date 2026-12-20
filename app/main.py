@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import threading
 import time
@@ -24,6 +25,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.recommender import fit_recommender
+from src.features import NUMERIC, CATEGORICAL
+from mlops.monitoring import Monitor
+from mlops.governance import oversight_band
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -171,6 +175,35 @@ class OrderService:
         )
 
         self.threshold = selected_threshold()
+        self.versions = {
+            "eta": hashlib.sha256(
+                (MODEL_DIR / "eta_pipeline.joblib").read_bytes()
+            ).hexdigest()[:12],
+            "cancel": hashlib.sha256(
+                (MODEL_DIR / "cancel_pipeline.joblib").read_bytes()
+            ).hexdigest()[:12],
+        }
+
+        experiments = pd.read_csv(
+            ROOT / "experiments/experiment_log.csv"
+        )
+        final = experiments.loc[experiments.run_id.eq("FINAL")]
+        assert len(final) == 1
+
+        validation_rmse = float(final.val_rmse.iloc[0])
+
+        # Empirical squared-error bound from the recorded validation run.
+        # This is not an individual prediction interval.
+        self.eta_confidence = max(
+            0.0, 1.0 - validation_rmse ** 2 / 100.0
+        )
+
+        self.monitor = Monitor(
+            os.environ.get(
+                "ORDER_PREDICTION_LOG",
+                str(ROOT / "logs/predictions.jsonl"),
+            )
+        )
 
         cities = pd.read_csv(
             DATA_DIR / "train_imputed.csv",
@@ -226,27 +259,24 @@ class OrderService:
         if not np.isfinite(result) or result <= 0:
             raise RuntimeError("Invalid ETA prediction")
 
-        return {"eta_minutes": result}
+        return {
+            "eta_minutes": result,
+            "model_version": self.versions["eta"],
+        }
 
     def predict_cancel(self, order):
         p = float(
             probability(self.cancel, self.frame(order))[0]
         )
 
-        margin = 0.05
-
-        if p >= min(1.0, self.threshold + margin):
-            band = "elevated_risk_review"
-        elif p >= max(0.0, self.threshold - margin):
-            band = "manual_review"
-        else:
-            band = "routine_monitoring"
+        band = oversight_band(p)
 
         return {
             "cancellation_probability": p,
             "threshold": self.threshold,
             "predicted_cancelled": int(p >= self.threshold),
             "oversight_band": band,
+            "model_version": self.versions["cancel"],
         }
 
 
@@ -312,30 +342,97 @@ async def request_metrics(request: Request, call_next):
                 json.dumps(record, allow_nan=False) + "\n"
             )
 
+    if request.url.path in {
+        "/predict/eta", "/predict/cancel", "/predict/cancel-risk",
+    }:
+        request.app.state.service.monitor.record(
+            getattr(route, "path", "unmatched"),
+            response.status_code,
+            elapsed,
+            getattr(request.state, "prediction_record", None),
+        )
+
     response.headers["X-Request-ID"] = request_id
 
     return response
 
 
+@app.get("/")
+def index():
+    return {"message": "Welcome to the Order Intelligence Platform"}
+
+
 @app.get("/health")
-def health(request: Request):
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/info")
+def info(request: Request):
+    service = request.app.state.service
+    features = list(NUMERIC + CATEGORICAL)
+
     return {
-        "status": "ready",
-        "eta_loaded": True,
-        "cancellation_loaded": True,
-        "recommender_loaded": True,
-        "support_loaded": True,
+        "models": {
+            "eta": {
+                "name": type(service.eta.named_steps["model"]).__name__,
+                "version": service.versions["eta"],
+                "features": features,
+            },
+            "cancel_risk": {
+                "name": type(service.cancel.named_steps["model"]).__name__,
+                "version": service.versions["cancel"],
+                "features": features,
+            },
+        }
     }
 
 
 @app.post("/predict/eta")
 def predict_eta(order: OrderRequest, request: Request):
-    return request.app.state.service.predict_eta(order)
+    service = request.app.state.service
+    result = service.predict_eta(order)
+
+    request.state.prediction_record = {
+        "model_version": result["model_version"],
+        "prediction": result["eta_minutes"],
+        "confidence": service.eta_confidence,
+    }
+
+    return result
+
+
+def cancel_result(order, request):
+    result = request.app.state.service.predict_cancel(order)
+    p = result["cancellation_probability"]
+    flag = result["predicted_cancelled"]
+
+    request.state.prediction_record = {
+        "model_version": result["model_version"],
+        "prediction": {"probability": p, "flag": flag},
+        "confidence": p if flag else 1 - p,
+        "flag": flag,
+    }
+
+    return result
 
 
 @app.post("/predict/cancel")
-def predict_cancel(order: OrderRequest, request: Request):
-    return request.app.state.service.predict_cancel(order)
+def predict_cancel_legacy(order: OrderRequest, request: Request):
+    return cancel_result(order, request)
+
+
+@app.post("/predict/cancel-risk")
+def predict_cancel_risk(order: OrderRequest, request: Request):
+    result = cancel_result(order, request)
+
+    return {
+        "cancel_probability": result["cancellation_probability"],
+        "flag": result["predicted_cancelled"],
+        "threshold": result["threshold"],
+        "model_version": result["model_version"],
+        "oversight_band": result["oversight_band"],
+    }
 
 
 @app.post("/recommend")
@@ -371,6 +468,7 @@ def triage(ticket: TicketRequest, request: Request):
     }
 
 
+@app.post("/support/ask")
 @app.post("/support/answer")
 def answer(question: QuestionRequest, request: Request):
     service = request.app.state.service
@@ -385,4 +483,5 @@ def answer(question: QuestionRequest, request: Request):
         "answer": str(result["answer"]),
         "refused": bool(result["refused"]),
         "sources": list(result["sources"]),
+        "guardrails": native(result["guardrails"]),
     }
